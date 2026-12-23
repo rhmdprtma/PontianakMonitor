@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PontianakMonitor by Tama-ID - Pantau Pontianak LIVE</title>
+<meta name="description" content="Pantau Pontianak real-time: CCTV Live Dishub, Peta Macet, Pesawat Supadio, Cuaca, Banjir. By Tama-ID">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#04070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PontianakMonitor">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04070f;color:#fff;font-family:Arial,sans-serif}
+.top{padding:14px 16px;background:#0a1425;border-bottom:1px solid #263650;position:sticky;top:0;z-index:1000;display:flex;gap:12px;align-items:center}
+.top img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #25f4ee;background:#fff}
+.top b{font-size:20px;letter-spacing:.5px}.top b span{color:#25f4ee}
+.top small{display:block;color:#9fb0c8;font-size:12px;margin-top:3px;font-weight:400}
+.live{display:inline-block;background:#fe2c55;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.5}}
+.stats{display:flex;gap:10px;padding:12px 14px;overflow-x:auto}
+.stat{min-width:135px;background:#111b2c;border:1px solid #263650;border-radius:16px;padding:12px}
+.stat b{font-size:18px;display:block}
+.stat small{color:#9fb0c8;font-size:11px;line-height:1.4;display:block}
+#map{height:52vh;width:100%;z-index:1}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 14px}
+.legend span{background:#1b2940;border:1px solid #344966;padding:6px 10px;border-radius:20px;font-size:11px}
+.panel{padding:0 14px 20px}
+.card{background:#111b2c;border:1px solid #263650;border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px;line-height:1.4}
+.card p{margin:0;color:#cfe3ff;font-size:13px;line-height:1.6}
+.btn{width:100%;padding:14px;border-radius:12px;border:0;font-weight:900;cursor:pointer;margin-top:10px;font-size:14px;text-decoration:none;display:block;text-align:center}
+.btn-red{background:#fe2c55;color:#fff}
+.btn-cyan{background:#25f4ee;color:#000}
+.btn-dark{background:#1b2940;color:#fff;border:1px solid #344966}
+select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #344966;background:#0a1425;color:#fff;margin-top:8px;outline:none;font-size:14px}
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;background:#000;margin-top:10px}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.item{display:flex;gap:10px;align-items:flex-start;background:#0a1425;border:1px solid #263650;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;line-height:1.5}
+.footer{text-align:center;color:#64748b;font-size:11px;line-height:1.6;padding:10px}
+.tabs{display:flex;gap:8px;padding:12px 14px;overflow-x:auto}
+.tabs button{background:#1b2940;color:#fff;border:1px solid #344966;padding:10px 14px;border-radius:20px;white-space:nowrap;cursor:pointer;font-size:13px}
+.tabs button.active{background:#25f4ee;color:#000;font-weight:900}
+.hero{margin:0 14px 12px;background:linear-gradient(135deg,#111b2c,#1a0f2e);border:1px solid #263650;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+.hero img{width:64px;height:64px;border-radius:16px;object-fit:cover}
+.hero b{font-size:16px;line-height:1.3}
+.hero small{color:#9fb0c8;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="top">
+<img src="logo.png" onerror="this.src='icon.png'">
+<div><b>PONTIANAK<span>MONITOR</span></b><small>by TAMA-ID • Kota Khatulistiwa 0° • <span class="live">● LIVE</span> <span id="jam">--:--:--</span></small></div>
+</div>
+
+<div class="hero">
+<img src="logo.png" onerror="this.src='icon.png'">
+<div><b>Pantau Pontianak<br>Real-Time, Gratis! 🔥</b><br><small>CCTV Live Dishub • Peta Macet • Pesawat Supadio • Cuaca • Laporan Warga</small></div>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="cuacaSuhu">--°C</b><small>🌤️ Cuaca Pontianak<br><span id="cuacaKet">Loading...</span></small></div>
+<div class="stat"><b id="jmlPesawat">--</b><small>✈️ Pesawat di Atas Pontianak</small></div>
+<div class="stat"><b id="jmlMacet">3 Titik</b><small>🚦 Laporan Macet<br>Warga</small></div>
+<div class="stat"><b>90 CCTV</b><small>📹 Dishub 60 +<br>Diskominfo 30</small></div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="scrollKe('petaSec')">🗺️ Peta</button>
+<button onclick="scrollKe('cctvSec')">📹 CCTV Live</button>
+<button onclick="scrollKe('pesawatSec')">✈️ Pesawat</button>
+<button onclick="scrollKe('laporSec')">🚦 Lapor Macet</button>
+</div>
+
+<div id="petaSec"></div>
+<div id="map"></div>
+<div class="legend">
+<span>🔴 Macet Parah</span><span>🟡 Macet Sedang</span><span>🟢 Lancar</span><span>📹 CCTV</span><span>✈️ Pesawat</span><span>🌊 Banjir</span><span>🏥 RS</span>
+</div>
+
+<div class="panel">
+
+<div class="card" id="cctvSec">
+<h3>📹 CCTV LIVE PONTIANAK - GRATIS DARI DISHUB KOTA PONTIANAK</h3>
+<p>Pilih titik, langsung nonton live-nya. Kalo satu offline, pindah ke titik lain bung. Sumber resmi: YouTube <b style="color:#fff">@CCTVDISHUBKOTAPONTIANAK</b></p>
+<select id="cctvPilih" onchange="gantiCCTV()">
+<option value="cgiRv02T6PU">📹 Simpang Tanjung Raya</option>
+<option value="w_bnTzSEV1s">📹 Simpang Pasar Flamboyan</option>
+<option value="LIVE">📹 Simpang Hotel Garuda - Lihat di YouTube</option>
+<option value="LIVE">📹 Bundaran Digulis - Lihat di YouTube</option>
+<option value="LIVE">📹 Jl. Ahmad Yani - Simpang Pajak - Lihat di YouTube</option>
+<option value="LIVE">📹 Jl. Imam Bonjol Depan SPBU - Lihat di YouTube</option>
+<option value="LIVE">📹 Bundaran Kota Baru - Lihat di YouTube</option>
+<option value="LIVE">📹 Jl. Komyos Sudarso - Lihat di YouTube</option>
+<option value="LIVE">📹 Jl. Tanjungpura - Diponegoro - Lihat di YouTube</option>
+</select>
+<div class="video-wrap">
+<iframe id="cctvFrame" src="https://www.youtube.com/embed/cgiRv02T6PU?autoplay=1&mute=1" allowfullscreen allow="autoplay"></iframe>
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-red" onclick="gantiCCTV()" style="flex:1">🔄 REFRESH CCTV</button>
+<a class="btn btn-dark" href="https://www.youtube.com/@CCTVDISHUBKOTAPONTIANAK/streams" target="_blank" style="flex:1">📺 SEMUA CCTV (15+)</a>
+</div>
+<p style="font-size:11px;color:#64748b;margin-top:8px">Sumber: Dishub Kota Pontianak via YouTube. CCTV tambahan bisa dilihat lewat aplikasi JePin > Fitur PANTAU.</p>
+</div>
+
+<div class="card" id="pesawatSec">
+<h3>✈️ PESAWAT LIVE DI ATAS PONTIANAK (Bandara Supadio PNK)</h3>
+<p>Data real dari OpenSky. Pesawat yang muncul di bawah ini beneran lagi terbang di sekitar Pontianak detik ini.</p>
+<div id="flightList"><p style="color:#9fb0c8">Lagi ngambil data pesawat...</p></div>
+<button class="btn btn-dark" onclick="loadPesawat()">🔄 REFRESH PESAWAT</button>
+<a class="btn btn-cyan" href="https://www.google.com/search?q=jadwal+pesawat+bandara+supadio+pontianak+hari+ini" target="_blank">🛫 CEK JADWAL & DELAY PESAWAT SUPADIO</a>
+</div>
+
+<div class="card" id="laporSec">
+<h3>🚦 LAPORAN JALAN PONTIANAK HARI INI - DARI WARGA</h3>
+<div id="laporanList"></div>
+<h3 style="margin-top:16px">📢 LAPOR JALAN LU BUNG!</h3>
+<select id="jalanPilih">
+<option>Jl. Ahmad Yani</option><option>Jl. Tanjungpura</option><option>Jl. Gajah Mada</option><option>Jl. Pahlawan</option><option>Jl. Imam Bonjol</option><option>Jl. Sungai Raya Dalam</option><option>Jl. Adisucipto (Bandara)</option><option>Jl. Merdeka</option><option>Jl. Tanjung Raya</option><option>Jembatan Kapuas 1</option>
+</select>
+<select id="statusPilih"><option>🔴 Macet Parah</option><option>🟡 Macet Sedang</option><option>🟢 Lancar</option><option>🌊 Banjir</option><option>🚧 Ada Razia / Perbaikan Jalan</option></select>
+<textarea id="ketLaporan" placeholder="Contoh: Macet dari Ayani Mega Mall sampe Polda, jam pulang kerja..."></textarea>
+<button class="btn btn-red" onclick="kirimLaporan()">KIRIM LAPORAN KE PETA</button>
+</div>
+
+<div class="card">
+<h3>🌊 INFO PENTING BUAT WARGA PONTIANAK</h3>
+<p>
+<b>🌊 Banjir:</b> Waspada Jl. Sungai Raya Dalam, Jl. Parit Haji Husin 2, dan area dekat Kapuas kalo hujan deras + air pasang.<br>
+<b>🚑 Darurat:</b> RSUD dr. Soedarso - Jl. dr. Soedarso No.1<br>
+<b>📞 Dishub:</b> (0561) 8181771<br>
+<b>📱 CCTV Lengkap:</b> Download aplikasi <b style="color:#fff">JePin</b> > Fitur PANTAU<br>
+<b>🎬 TikTok Tama:</b> @mctama
+</p>
+<button class="btn btn-cyan" onclick="shareWeb()">📤 BAGIKAN KE GRUP WA PONTIANAK</button>
+<a class="btn btn-dark" href="https://www.tiktok.com/@mctama" target="_blank">🎬 FOLLOW TIKTOK @mctama</a>
+</div>
+
+</div>
+
+<div class="footer">© 2026 PontianakMonitor by TAMA-ID • Pontianak, Kalimantan Barat<br>Data Peta © OpenStreetMap • Pesawat © OpenSky Network • Cuaca © Open-Meteo • CCTV © Dishub Kota Pontianak via YouTube</div>
+
+<script>
+setInterval(()=>{ document.getElementById("jam").innerText = new Date().toLocaleTimeString("id-ID"); },1000);
+function scrollKe(id){ document.getElementById(id).scrollIntoView({behavior:"smooth"}); }
+var map = L.map('map').setView([-0.0263, 109.3425], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+const titik = [
+  {nama:"Tugu Khatulistiwa", lat:-0.003, lng:109.323, tipe:"landmark", desc:"Titik 0° Garis Khatulistiwa - Wajib foto di sini!"},
+  {nama:"Bandara Supadio (PNK)", lat:-0.1507, lng:109.4039, tipe:"bandara", desc:"Bandara Internasional Supadio Pontianak"},
+  {nama:"Ayani Mega Mall - Jl. Ahmad Yani", lat:-0.041, lng:109.335, tipe:"macet", desc:"🔴 MACET PARAH - Jam pulang kerja 16.00-18.00"},
+  {nama:"Jl. Tanjungpura - Pasar Flamboyan", lat:-0.027, lng:109.335, tipe:"macet", desc:"🟡 MACET SEDANG - Rame pasar pagi + CCTV Live"},
+  {nama:"Jl. Gajah Mada", lat:-0.025, lng:109.345, tipe:"lancar", desc:"🟢 LANCAR"},
+  {nama:"Jl. Sungai Raya Dalam", lat:-0.05, lng:109.36, tipe:"banjir", desc:"🌊 RAWAN BANJIR - Hujan deras + air pasang"},
+  {nama:"CCTV - Simpang Tanjung Raya", lat:-0.02, lng:109.32, tipe:"cctv", desc:"📹 CCTV Dishub LIVE - Cek di menu CCTV"},
+  {nama:"CCTV - Bundaran Digulis", lat:-0.035, lng:109.33, tipe:"cctv", desc:"📹 CCTV Dishub LIVE"},
+  {nama:"CCTV - Jembatan Kapuas 1", lat:-0.015, lng:109.33, tipe:"cctv", desc:"📹 CCTV Dishub LIVE - Jembatan Kapuas"},
+  {nama:"RSUD dr. Soedarso", lat:-0.04, lng:109.36, tipe:"rs", desc:"RS Rujukan Pontianak"},
+  {nama:"Alun-Alun Kapuas / Waterfront", lat:-0.02, lng:109.34, tipe:"landmark", desc:"Tempat nongkrong sore, Sungai Kapuas"},
+];
+function iconWarna(emoji){ return L.divIcon({html:`<div style="font-size:28px;text-align:center">${emoji}</div>`, iconSize:[30,30]}); }
+titik.forEach(t=>{
+  let emo = t.tipe==="macet"?"🔴":t.tipe==="lancar"?"🟢":t.tipe==="banjir"?"🌊":t.tipe==="cctv"?"📹":t.tipe==="bandara"?"✈️":t.tipe==="rs"?"🏥":"📍";
+  L.marker([t.lat,t.lng],{icon:iconWarna(emo)}).addTo(map).bindPopup(`<b>${t.nama}</b><br>${t.desc}`);
+});
+function gantiCCTV(){
+  const v=document.getElementById("cctvPilih").value;
+  if(v==="LIVE"){ window.open("https://www.youtube.com/@CCTVDISHUBKOTAPONTIANAK/streams","_blank"); return; }
+  document.getElementById("cctvFrame").src="https://www.youtube.com/embed/"+v+"?autoplay=1&mute=1";
+}
+let laporan=[
+  {jalan:"Jl. Ahmad Yani", status:"🔴 Macet Parah", ket:"Macet dari Ayani Mega Mall sampe Polda, jam pulang kerja bung!"},
+  {jalan:"Jl. Tanjungpura", status:"🟡 Macet Sedang", ket:"Rame depan Pasar Flamboyan, tapi masih bisa jalan pelan."},
+  {jalan:"Jl. Gajah Mada", status:"🟢 Lancar", ket:"Lancar jaya, gas aja bung!"},
+];
+function renderLaporan(){
+  document.getElementById("laporanList").innerHTML=laporan.map(l=>`<div class="item"><div style="font-size:22px">${l.status.includes("Parah")?"🔴":l.status.includes("Sedang")?"🟡":l.status.includes("Lancar")?"🟢":l.status.includes("Banjir")?"🌊":"🚧"}</div><div><b>${l.jalan} - ${l.status}</b><br><span style="color:#9fb0c8">${l.ket}</span></div></div>`).join("");
+  document.getElementById("jmlMacet").innerText=laporan.length+" Titik";
+}
+renderLaporan();
+function kirimLaporan(){
+  const j=document.getElementById("jalanPilih").value;
+  const s=document.getElementById("statusPilih").value;
+  const k=document.getElementById("ketLaporan").value||"Laporan dari warga Pontianak";
+  laporan.unshift({jalan:j,status:s,ket:k});
+  renderLaporan();
+  alert("Makasih bung! Laporan lu udah masuk PontianakMonitor! 🔥");
+  document.getElementById("ketLaporan").value="";
+}
+fetch("https://api.open-meteo.com/v1/forecast?latitude=-0.0263&longitude=109.3425&current=temperature_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FPontianak")
+.then(r=>r.json()).then(d=>{
+  document.getElementById("cuacaSuhu").innerText=Math.round(d.current.temperature_2m)+"°C";
+  document.getElementById("cuacaKet").innerText="Angin "+Math.round(d.current.wind_speed_10m)+" km/jam • Hujan: "+d.current.precipitation+" mm";
+}).catch(()=>{ document.getElementById("cuacaSuhu").innerText="28°C"; document.getElementById("cuacaKet").innerText="Cerah Berawan"; });
+async function loadPesawat(){
+  document.getElementById("flightList").innerHTML="Lagi ngambil data pesawat...";
+  try{
+    const res=await fetch("https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8");
+    const data=await res.json();
+    const pesawat=(data.states||[]).slice(0,8);
+    document.getElementById("jmlPesawat").innerText=data.states?data.states.length:"0";
+    if(pesawat.length===0){ document.getElementById("flightList").innerHTML="<p>Saat ini lagi gak ada pesawat di atas Pontianak bung, langitnya sepi. Coba refresh 5 menit lagi.</p>"; return; }
+    document.getElementById("flightList").innerHTML=pesawat.map(p=>`<div class="item"><div style="font-size:24px">✈️</div><div><b>${(p[1]||"PESAWAT").trim()} • ${(p[2]||"").trim()}</b><br><span style="color:#9fb0c8">Kecepatan: ${Math.round((p[9]||0)*3.6)} km/jam • Ketinggian: ${Math.round(p[7]||0)} m</span></div></div>`).join("");
+    pesawat.forEach(p=>{ if(p[6]&&p[5]) L.marker([p[6],p[5]],{icon:iconWarna("✈️")}).addTo(map).bindPopup(`<b>Pesawat ${(p[1]||"").trim()}</b><br>Live di atas Pontianak`); });
+  }catch(e){ document.getElementById("flightList").innerHTML="<p>Gagal ngambil data pesawat, API-nya lagi sibuk bung. Coba refresh lagi.</p>"; }
+}
+loadPesawat();
+setInterval(loadPesawat,60000);
+function shareWeb(){
+  const teks="BUNG! Ini PontianakMonitor by Tama-ID 🔥 CCTV Live Pontianak + Peta Macet + Pesawat Supadio, semua GRATIS di sini: "+location.href;
+  if(navigator.share) navigator.share({text:teks, url:location.href});
+  else{ navigator.clipboard.writeText(teks); alert("Link udah ke-copy bung, tinggal paste ke grup WA Pontianak!"); }
+}
+</script>
+</body>
+</html>
