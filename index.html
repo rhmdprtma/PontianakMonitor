@@ -17,6 +17,17 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#04070f;color:#fff;font-family:Arial,sans-serif}
+/* SPLASH SCREEN */
+#splash{position:fixed;inset:0;background:#04070f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s, visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash img{width:130px;height:130px;border-radius:32px;object-fit:cover;border:3px solid #25f4ee;box-shadow:0 0 40px rgba(37,244,238,.5);animation:zoom 1s ease}
+@keyframes zoom{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#splash b{font-size:24px;margin-top:16px;letter-spacing:1px}
+#splash b span{color:#25f4ee}
+#splash small{color:#9fb0c8;font-size:12px;margin-top:6px}
+#splash .load{width:120px;height:5px;background:#1b2940;border-radius:10px;margin-top:18px;overflow:hidden}
+#splash .load div{height:100%;width:40%;background:#25f4ee;border-radius:10px;animation:geser 1s infinite}
+@keyframes geser{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .top{padding:14px 16px;background:#0a1425;border-bottom:1px solid #263650;position:sticky;top:0;z-index:1000;display:flex;gap:12px;align-items:center}
 .top img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #25f4ee;background:#fff}
 .top b{font-size:20px;letter-spacing:.5px}.top b span{color:#25f4ee}
@@ -53,6 +64,15 @@ select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px soli
 </style>
 </head>
 <body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+<img src="media/logo.png" onerror="this.src='media/icon.png'">
+<b>PONTIANAK<span>MONITOR</span></b>
+<small>by TAMA-ID • Pontianak, Kalimantan Barat</small>
+<div class="load"><div></div></div>
+<small style="margin-top:10px">Lagi ngambil data Pontianak...</small>
+</div>
 
 <div class="top">
 <img src="media/logo.png" onerror="this.src='media/icon.png'">
@@ -217,6 +237,21 @@ function shareWeb(){
   const teks="BUNG! Ini PontianakMonitor by Tama-ID 🔥 CCTV Live Pontianak + Peta Macet + Pesawat Supadio, semua GRATIS di sini: "+location.href;
   if(navigator.share) navigator.share({text:teks, url:location.href});
   else{ navigator.clipboard.writeText(teks); alert("Link udah ke-copy bung, tinggal paste ke grup WA Pontianak!"); }
+}
+// SPLASH SCREEN - Hilang setelah 2 detik
+window.addEventListener("load", ()=>{
+  setTimeout(()=>{ document.getElementById("splash").classList.add("hide"); }, 2000);
+});
+</script>
+
+<!-- DAFTARIN SERVICE WORKER BIAR BISA OFFLINE -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then((reg) => console.log("PontianakMonitor by Tama-ID: Offline AKTIF! ✅", reg.scope))
+      .catch((err) => console.log("Offline gagal:", err));
+  });
 }
 </script>
 </body>
