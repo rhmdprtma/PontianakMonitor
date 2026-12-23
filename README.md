@@ -33,4 +33,8 @@
 - Creator: Tama-ID
 - Dishub Pontianak: (0561) 8181771
 
+## ⚠️ DISCLAIMER
+Web ini bukan aplikasi resmi Pemerintah Kota Pontianak / Dishub / Kepolisian.
+Web ini dibuat (Tama-ID) untuk membantu warga memantau kota, dengan menggunakan data publik yang sudah disediakan gratis oleh Dishub via YouTube, OpenStreetMap, OpenSky, dan Open-Meteo.
+
 **© 2026 PontianakMonitor by TAMA-ID**
