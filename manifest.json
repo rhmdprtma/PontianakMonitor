@@ -1,17 +1,30 @@
 {
+  "id": "./",
   "name": "PontianakMonitor by Tama-ID",
   "short_name": "PontianakMonitor",
-  "description": "Pantau Pontianak LIVE - CCTV EmbedPanda, Macet, Pesawat, Cuaca",
+  "description": "Pantau Pontianak: peta interaktif, cuaca, informasi pesawat, portal CCTV publik, dan laporan warga.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#04070f",
-  "theme_color": "#04070f",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "categories": [
+    "utilities",
+    "navigation",
+    "weather"
+  ],
   "icons": [
     {
       "src": "media/icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "media/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
