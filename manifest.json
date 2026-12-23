@@ -1,7 +1,7 @@
 {
   "name": "PontianakMonitor by Tama-ID",
   "short_name": "PontianakMonitor",
-  "description": "Pantau Pontianak LIVE - CCTV, Macet, Pesawat, Cuaca",
+  "description": "Pantau Pontianak LIVE - CCTV EmbedPanda, Macet, Pesawat, Cuaca",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#04070f",
