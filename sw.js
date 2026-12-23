@@ -18,7 +18,7 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 self.addEventListener("fetch", (e) => {
-  if (e.request.url.includes("opensky-network.org") || e.request.url.includes("open-meteo.com") || e.request.url.includes("youtube.com") || e.request.url.includes("tile.openstreetmap.org")) {
+  if (e.request.url.includes("opensky-network.org") || e.request.url.includes("open-meteo.com") || e.request.url.includes("youtube.com") || e.request.url.includes("embedpanda.pontianak.go.id") || e.request.url.includes("tile.openstreetmap.org")) {
     return;
   }
   e.respondWith(
