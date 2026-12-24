@@ -1,80 +1,16 @@
-// PontianakMonitor by Tama-ID — Service Worker v2.0
-"use strict";
-const CACHE_PREFIX = "pontianakmonitor";
-const CACHE_NAME = `${CACHE_PREFIX}-v2`;
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./media/icon.png",
-  "./media/logo.png"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    // Cache each available same-origin shell asset independently.
-    await Promise.all(APP_SHELL.map(async path => {
-      try {
-        const response = await fetch(path, {cache:"reload"});
-        if (response.ok && response.type === "basic") await cache.put(path, response);
-      } catch (_) {
-        // Missing optional assets must not prevent SW installation.
-      }
-    }));
-    await self.skipWaiting();
-  })());
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key =>
-      key.startsWith(CACHE_PREFIX + "-") && key !== CACHE_NAME
-    ).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
-});
-
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-  // Do not intercept third-party APIs, map tiles, video embeds, or CDN requests.
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put("./index.html", response.clone());
-        }
-        return response;
-      } catch (_) {
-        return (await caches.match("./index.html")) ||
-          new Response("PontianakMonitor sedang offline dan halaman belum tersimpan.", {
-            status: 503, headers: {"Content-Type":"text/plain; charset=utf-8"}
-          });
-      }
-    })());
-    return;
-  }
-
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
-      return response;
-    } catch (_) {
-      return new Response("", {status: 504, statusText:"Offline"});
-    }
-  })());
+// PontianakMonitor X by Tama-ID - Service Worker v2
+const CACHE_NAME = "pontianakmonitor-x-v2";
+const FILES = ["./","./index.html","./manifest.json","./media/icon.png","./media/logo.png",
+"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css","https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(FILES)));self.skipWaiting();});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>k!==CACHE_NAME&&caches.delete(k)))));self.clients.claim();});
+self.addEventListener("fetch",e=>{
+  const u=e.request.url;
+  // SEMUA DATA LIVE JANGAN DI-CACHE
+  if(u.includes("opensky")||u.includes("open-meteo")||u.includes("rainviewer")||u.includes("wheretheiss")||
+     u.includes("bmkg.go.id")||u.includes("embedpanda")||u.includes("youtube")||u.includes("tile")||
+     u.includes("arcgisonline")||u.includes("cartocdn")||u.includes("allorigins")) return;
+  e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{
+    return caches.open(CACHE_NAME).then(cache=>{cache.put(e.request,r.clone());return r;});
+  }).catch(()=>e.request.destination==="document"&&caches.match("./index.html"))));
 });
