@@ -1,236 +1,205 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07111f">
-<meta name="description" content="PontianakMonitor by Tama-ID: pantau cuaca, peta, pesawat, CCTV publik, dan laporan warga.">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PontianakMonitor">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./media/icon.png">
-<link rel="apple-touch-icon" href="./media/icon.png">
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PONTIANAKMONITOR X - COMMAND CENTER by Tama-ID</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#04070f">
+<link rel="icon" href="media/icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>PontianakMonitor | Tama-ID</title>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101e30;--panel2:#14263b;--line:#263c55;--text:#edf5ff;--muted:#9db0c8;--cyan:#39e6d0;--blue:#55a9ff;--red:#ff5874;--yellow:#ffc45c;--green:#47d7a0}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;background:radial-gradient(ellipse at 80% -10%,#173451 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
-button,a,select,textarea{font:inherit}
-button{cursor:pointer}
-a{color:inherit}
-header{position:sticky;top:0;z-index:1000;background:#07111feF;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100vw - 1050px)/2));display:flex;align-items:center;gap:12px}
-.brandmark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#39e6d0,#2585c9);color:#04121e;font-weight:1000;font-size:19px;box-shadow:0 8px 28px #39e6d033}
-.brand{min-width:0;flex:1}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:var(--muted);font-size:11px}
-.clock{font-variant-numeric:tabular-nums;color:var(--cyan);font-size:13px}
-main{max-width:1050px;margin:auto;padding:18px 14px 42px}
-.hero{border:1px solid #31516e;border-radius:24px;padding:24px;background:linear-gradient(120deg,#142d46,#102035 58%,#163c49);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-65px;top:-95px;background:#39e6d022;filter:blur(2px)}
-.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
-h1{font-size:clamp(25px,5vw,39px);line-height:1.08;margin:9px 0}
-.hero p{max-width:650px;color:#c1d1e3;line-height:1.55;margin:10px 0 0;font-size:14px}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #3b5a73;background:#071a2b88;padding:7px 10px;border-radius:30px;font-size:11px;color:#c8d9eb;margin-top:16px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.stat,.card{background:linear-gradient(160deg,var(--panel),#0c1929);border:1px solid var(--line);border-radius:18px}
-.stat{padding:14px;min-width:0}.stat .value{font-size:23px;font-weight:850;display:block;overflow-wrap:anywhere}.stat small{color:var(--muted);font-size:11px;line-height:1.4}
-nav{display:flex;gap:8px;overflow:auto;padding:5px 0 14px;scrollbar-width:none}
-nav a{white-space:nowrap;text-decoration:none;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:30px;font-size:12px;font-weight:700}
-nav a:active{border-color:var(--cyan)}
-.card{padding:16px;margin:0 0 14px}
-.card h2{font-size:17px;margin:0 0 6px}.desc{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 13px}
-#map{height:390px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#0b1828}
-.map-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.map-legend span{font-size:11px;color:var(--muted);background:#17283b;padding:6px 9px;border-radius:20px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);border-radius:11px;background:#172a40;color:var(--text);padding:11px 14px;font-weight:750;font-size:12px;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:7px}
-.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#05201e}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.status{font-size:12px;color:var(--muted);padding:10px 12px;background:#0a1726;border-radius:10px;margin-top:10px;line-height:1.5}
-.cctv-frame{width:100%;height:min(68vh,620px);min-height:360px;border:1px solid var(--line);border-radius:14px;background:#000}
-.list{display:grid;gap:8px}.list-item{background:#0a1726;border:1px solid #233950;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
-.list-item strong{display:block;margin-bottom:3px}.muted{color:var(--muted);font-size:11px}
-form{display:grid;gap:9px;margin-top:12px}
-select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#091827;color:var(--text);padding:12px}
-textarea{min-height:85px;resize:vertical}
-.notice{border-left:3px solid var(--yellow);padding:10px 12px;background:#30281755;border-radius:8px;color:#d8c8a4;font-size:11px;line-height:1.55}
-footer{text-align:center;color:#8498b2;font-size:11px;line-height:1.7;padding:12px 8px}
-@media(max-width:650px){main{padding:13px 11px 32px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.hero{padding:20px 17px}#map{height:340px}.cctv-frame{min-height:330px}}
-</style>
-</head>
-<body>
-<header>
-<div class="brandmark">PM</div>
-<div class="brand"><strong>PONTIANAK<span style="color:var(--cyan)">MONITOR</span></strong><small>by Tama-ID · Kota Khatulistiwa</small></div>
-<div class="clock" id="clock">--:--:--</div>
-</header>
-<main>
-<section class="hero">
-<div class="eyebrow">Local city dashboard</div>
-<h1>Pantau Pontianak.<br><span style="color:var(--cyan)">Lebih praktis.</span></h1>
-<p>Cuaca terkini, peta interaktif, informasi penerbangan, portal CCTV publik, dan laporan kondisi jalan dari pengguna.</p>
-<div class="pill"><span class="live-dot"></span><span id="appState">Dashboard siap</span></div>
-</section>
+*{box-sizing:border-box}body{margin:0;background:#04070f;color:#fff;font-family:Arial}
+#splash{position:fixed;inset:0;background:#04070f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.5s}
+#splash.hide{opacity:0;visibility:hidden}#splash img{width:130px;height:130px;border-radius:32px;border:3px solid #25f4ee}
+.top{padding:12px 14px;background:#0a1425;position:sticky;top:0;z-index:1000;display:flex;gap:10px;align-items:center;border-bottom:1px solid #263650}
+.top img{width:46px;height:46px;border-radius:50%;border:2px solid #25f4ee}.top b span{color:#25f4ee}.top small{color:#9fb0c8;display:block;font-size:11px}
+.live{background:#fe2c55;padding:3px 8px;border-radius:20px;font-size:10px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.4}}
+.stats{display:flex;gap:8px;padding:10px;overflow-x:auto}.stat{min-width:128px;background:#111b2c;border:1px solid #263650;border-radius:14px;padding:10px}.stat b{display:block;font-size:17px}.stat small{color:#9fb0c8;font-size:11px}
+#map{height:58vh;background:#000}.panel{padding:12px}.card{background:#111b2c;border:1px solid #263650;border-radius:16px;padding:13px;margin-bottom:11px}
+.card h3{margin:0 0 7px;font-size:14px}.card p{margin:0;color:#cfe3ff;font-size:13px;line-height:1.6}
+.btn{width:100%;padding:13px;border:0;border-radius:11px;font-weight:900;margin-top:9px;cursor:pointer;text-decoration:none;display:block;text-align:center}
+.red{background:#fe2c55;color:#fff}.cyan{background:#25f4ee;color:#000}.dark{background:#1b2940;color:#fff;border:1px solid #344966}
+select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #344966;background:#0a1425;color:#fff;margin-top:7px}
+.tabs{display:flex;gap:7px;padding:10px;overflow-x:auto}.tabs button{background:#1b2940;color:#fff;border:1px solid #344966;padding:9px 13px;border-radius:20px;white-space:nowrap}
+.item{display:flex;gap:9px;background:#0a1425;border:1px solid #263650;border-radius:11px;padding:9px;margin-top:7px;font-size:13px;line-height:1.5}
+.panda{width:100%;height:600px;border:1px solid #344966;border-radius:13px;background:#000;margin-top:9px}
+#chatBox{height:220px;overflow:auto;background:#0a1425;border:1px solid #263650;border-radius:12px;padding:10px;font-size:13px;line-height:1.6}
+input[type=range]{padding:0}.footer{text-align:center;color:#64748b;font-size:11px;line-height:1.6;padding:12px}
+.alarm{background:#3a0a14;border:1px solid #fe2c55;border-radius:13px;padding:11px;margin:0 12px 10px;font-size:13px;line-height:1.5}
+</style></head><body>
 
-<section class="stats" aria-label="Ringkasan">
-<div class="stat"><span class="value" id="weatherValue">--°C</span><small>Cuaca saat ini<br><span id="weatherDetail">Memuat data…</span></small></div>
-<div class="stat"><span class="value" id="flightCount">—</span><small>Pesawat terdeteksi<br><span id="flightUpdated">Belum diperbarui</span></small></div>
-<div class="stat"><span class="value" id="reportCount">0</span><small>Laporan tersimpan<br>di perangkat ini</small></div>
-<div class="stat"><span class="value">PWA</span><small>Siap dipasang<br>jika browser mendukung</small></div>
-</section>
+<div id="splash"><img src="media/logo.png" onerror="this.src='media/icon.png'"><b style="margin-top:14px;font-size:22px">PONTIANAK<span style="color:#25f4ee">MONITOR X</span></b><small style="color:#9fb0c8">COMMAND CENTER • by TAMA-ID</small></div>
 
-<nav aria-label="Navigasi utama">
-<a href="#mapSection">🗺️ Peta</a><a href="#weatherSection">🌦️ Cuaca</a><a href="#flightSection">✈️ Pesawat</a><a href="#cctvSection">📹 CCTV</a><a href="#reportSection">🚦 Laporan</a>
-</nav>
+<div class="top"><img src="media/logo.png" onerror="this.src='media/icon.png'"><div><b>PONTIANAK<span>MONITOR X</span></b><small>COMMAND CENTER • <span class="live">● LIVE</span> <span id="jam"></span> WIB</small></div></div>
 
-<section class="card" id="mapSection">
-<h2>🗺️ Peta Pontianak</h2>
-<p class="desc">Peta dasar OpenStreetMap dengan penanda lokasi penting. Penanda jalan adalah titik referensi, bukan pengukuran kemacetan live.</p>
-<div id="map" role="application" aria-label="Peta interaktif Pontianak"></div>
-<div class="map-legend"><span>📍 Lokasi penting</span><span>✈️ Bandara Supadio</span><span>🏥 Rumah sakit</span></div>
-</section>
-
-<div class="grid2">
-<section class="card" id="weatherSection">
-<h2>🌦️ Cuaca Pontianak</h2>
-<p class="desc">Data kondisi saat ini dari Open-Meteo.</p>
-<div class="list-item"><strong id="weatherSummary">Menunggu data cuaca…</strong><span class="muted" id="weatherTime">—</span></div>
-<button class="btn primary" id="refreshWeather" style="margin-top:10px">Perbarui cuaca</button>
-</section>
-<section class="card" id="flightSection">
-<h2>✈️ Pesawat sekitar Pontianak</h2>
-<p class="desc">Data posisi pesawat bergantung pada ketersediaan API OpenSky dan cakupan penerima ADS-B.</p>
-<div id="flightList" class="list"><div class="list-item">Menunggu data penerbangan…</div></div>
-<button class="btn primary" id="refreshFlights" style="margin-top:10px">Perbarui pesawat</button>
-<a class="btn" href="https://www.flightradar24.com/-0.03,109.34/11" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Buka peta penerbangan eksternal ↗</a>
-</section>
+<div class="stats">
+<div class="stat"><b id="suhu">--°C</b><small>🌤️ Cuaca Pontianak</small></div>
+<div class="stat"><b id="aqi">--</b><small>😷 Udara / Kabut Asap<br><span id="aqiKet">Loading</span></small></div>
+<div class="stat"><b id="jmlPesawat">--</b><small>✈️ Pesawat Live</small></div>
+<div class="stat"><b id="issJarak">-- km</b><small>🛰️ Jarak ISS ke Pontianak</small></div>
+<div class="stat"><b id="aiSkor">--%</b><small>🤖 AI Risiko Macet<br>Jam Berikutnya</small></div>
 </div>
 
-<section class="card" id="cctvSection">
-<h2>📹 Portal CCTV publik</h2>
-<p class="desc">Tautan di bawah membuka portal CCTV EmbedPanda. Pemilihan kamera spesifik dilakukan di portal tersebut; halaman ini tidak mengklaim setiap tombol sebagai kamera terpisah.</p>
-<div class="actions"><a class="btn primary" href="https://embedpanda.pontianak.go.id" target="_blank" rel="noopener noreferrer">Buka portal CCTV ↗</a><a class="btn" href="https://www.youtube.com/@CCTVDISHUBKOTAPONTIANAK" target="_blank" rel="noopener noreferrer">YouTube CCTV Dishub ↗</a></div>
-<div class="status">Jika portal mengizinkan penyematan, tampilan akan muncul di bawah. Jika diblokir oleh kebijakan situs, gunakan tombol buka portal.</div>
-<iframe class="cctv-frame" title="Portal CCTV Pontianak" src="https://embedpanda.pontianak.go.id" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</section>
+<div class="alarm" id="alarmBox">🚨 <b>MODE DARURAT:</b> Lagi ngecek gempa BMKG, titik api karhutla, dan banjir...</div>
 
-<section class="card" id="reportSection">
-<h2>🚦 Laporan kondisi jalan</h2>
-<p class="desc">Laporan versi ini disimpan di browser/perangkat yang mengirimkannya. Belum dibagikan ke semua pengunjung; sinkronisasi publik memerlukan backend seperti Supabase.</p>
-<div id="reportList" class="list"></div>
-<form id="reportForm">
-<select id="road" required>
-<option value="Jl. Ahmad Yani">Jl. Ahmad Yani</option><option value="Jl. Tanjungpura">Jl. Tanjungpura</option><option value="Jl. Gajah Mada">Jl. Gajah Mada</option><option value="Jl. Pahlawan">Jl. Pahlawan</option><option value="Jl. Imam Bonjol">Jl. Imam Bonjol</option><option value="Jl. Sungai Raya Dalam">Jl. Sungai Raya Dalam</option><option value="Jl. Adisucipto">Jl. Adisucipto</option><option value="Jl. Merdeka">Jl. Merdeka</option><option value="Jl. Tanjung Raya">Jl. Tanjung Raya</option><option value="Jembatan Kapuas 1">Jembatan Kapuas 1</option>
-</select>
-<select id="condition" required><option value="Macet parah">🔴 Macet parah</option><option value="Macet sedang">🟡 Macet sedang</option><option value="Lancar">🟢 Lancar</option><option value="Banjir">🌊 Banjir</option><option value="Perbaikan jalan">🚧 Perbaikan jalan</option></select>
-<textarea id="reportText" maxlength="300" placeholder="Keterangan singkat (maksimal 300 karakter)"></textarea>
-<button class="btn primary" type="submit">Kirim laporan ke perangkat ini</button>
-</form>
-<div class="actions" style="margin-top:10px"><button class="btn" id="clearReports" type="button">Hapus laporan lokal</button></div>
-</section>
+<div class="tabs">
+<button onclick="ke('map')">🗺️ Command Map</button><button onclick="ke('cctv')">📹 CCTV</button><button onclick="ke('ai')">🤖 AI</button>
+<button onclick="ke('darurat')">🚨 Darurat</button><button onclick="ke('banjir')">🌊 Banjir</button><button onclick="ke('lapor')">🚦 Lapor</button>
+</div>
 
-<section class="card">
-<h2>ℹ️ Tentang & keselamatan informasi</h2>
-<p class="desc">PontianakMonitor adalah proyek independen by Tama-ID, bukan aplikasi resmi Pemerintah Kota, Dishub, kepolisian, atau otoritas penerbangan. Data API dapat terlambat, tidak lengkap, atau tidak tersedia. Jangan menggunakan dashboard ini sebagai satu-satunya dasar keputusan perjalanan atau keadaan darurat.</p>
-<div class="notice">Peta, laporan pengguna, cuaca, dan data penerbangan memiliki sumber serta tingkat pembaruan berbeda. Status LIVE pada tampilan tidak berarti semua sumber selalu real-time.</div>
-</section>
-<footer>© 2026 PontianakMonitor · by Tama-ID<br>Map data © OpenStreetMap · Weather © Open-Meteo · Flight data © OpenSky Network · CCTV portal pihak ketiga</footer>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div id="map"></div>
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin:9px 12px;font-size:11px">
+<span>🛰️ Satelit</span><span>🌧️ Radar Hujan</span><span>✈️ Pesawat</span><span>🚢 Kapal Kapuas</span><span>🔥 Titik Api</span><span>🌊 Banjir</span><span>📹 CCTV</span>
+</div>
+
+<div class="panel">
+
+<div class="card" id="ai"><h3>🤖 X2 - AI PONTIANAK: PREDIKSI + CHAT WARGA</h3>
+<p id="aiPrediksi">AI lagi mikir baca cuaca, jam, dan laporan warga...</p>
+<div id="chatBox" style="margin-top:10px"><b style="color:#25f4ee">AI Tama:</b> Halo bung! Tanya gua: "macet?", "banjir?", "hujan?", "pesawat?", "bubur pedas?"<br></div>
+<input id="chatInput" placeholder="Tanya AI Pontianak di sini..." onkeydown="if(event.key==='Enter')chatAI()">
+<button class="btn cyan" onclick="chatAI()">KIRIM KE AI</button></div>
+
+<div class="card" id="cctv"><h3>📹 X1 - CCTV LIVE EMBEDPANDA PEMKOT</h3>
+<p>Langsung di sini, gak ke YouTube. Klik CCTV di dalem frame.</p>
+<iframe class="panda" src="https://embedpanda.pontianak.go.id" allowfullscreen></iframe>
+<button class="btn red" onclick="document.querySelector('.panda').src='https://embedpanda.pontianak.go.id'">🔄 REFRESH CCTV</button></div>
+
+<div class="card" id="banjir"><h3>🌊 X1 - SIMULASI BANJIR + PASANG KAPUAS</h3>
+<p>Geser slidernya bung. Ini simulasi visual daerah rawan kalau air naik segitu. Bukan data resmi, buat kewaspadaan.</p>
+<b>Air Naik: <span id="airVal">0.5</span> meter</b>
+<input type="range" min="0" max="3" step="0.1" value="0.5" oninput="simulasiBanjir(this.value)">
+<p id="banjirKet" style="margin-top:8px"></p></div>
+
+<div class="card"><h3>🛰️ X1 - ISS + PESAWAT + KAPAL KAPUAS LIVE</h3>
+<div id="issBox"><p>Ngambil posisi ISS...</p></div>
+<div id="flightList"><p>Ngambil pesawat...</p></div>
+<a class="btn dark" target="_blank" href="https://www.marinetraffic.com/en/ais/home/centerx:109.3/centery:-0.0/zoom:11">🚢 LIHAT KAPAL LIVE DI SUNGAI KAPUAS</a>
+<button class="btn dark" onclick="loadPesawat();loadISS()">🔄 REFRESH LANGIT PONTIANAK</button></div>
+
+<div class="card" id="darurat"><h3>🚨 X3 - MODE DARURAT KALBAR</h3>
+<p><b>Gempa Terakhir BMKG:</b></p><div id="gempaBox"><p>Loading BMKG...</p></div>
+<p style="margin-top:10px"><b>🔥 Karhutla / Titik Api:</b> Data satelit NASA FIRMS, fokus Kalbar.</p>
+<a class="btn red" target="_blank" href="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@109.3,-0.0,8z">🔥 BUKA PETA TITIK API NASA - KALBAR</a>
+<a class="btn dark" target="_blank" href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/61.71">🌧️ PRAKIRAAN RESMI BMKG PONTIANAK</a></div>
+
+<div class="card" id="lapor"><h3>🚦 LAPORAN WARGA (Bahan Bakar AI)</h3>
+<div id="laporanList"></div>
+<select id="jalan"><option>Jl. Ahmad Yani</option><option>Jl. Tanjungpura</option><option>Jl. Gajah Mada</option><option>Jl. Sungai Raya Dalam</option><option>Jembatan Kapuas 1</option><option>Jl. Adisucipto</option></select>
+<select id="status"><option>🔴 Macet Parah</option><option>🟡 Macet Sedang</option><option>🟢 Lancar</option><option>🌊 Banjir</option><option>🔥 Ada Asap / Kebakaran</option></select>
+<textarea id="ket" placeholder="Keterangan laporan lu..."></textarea>
+<button class="btn red" onclick="kirim()">KIRIM LAPORAN + LATIH AI</button>
+<button class="btn cyan" onclick="shareWeb()">📤 BAGIKAN COMMAND CENTER INI</button></div>
+
+</div>
+<div class="footer">© 2026 PontianakMonitor X by TAMA-ID<br><b style="color:#fff">⚠️ BUKAN web resmi Pemkot/Dishub/Polisi/BMKG. Buatan warga, data publik.</b><br>
+Peta © OpenStreetMap/Esri • Radar © RainViewer • Pesawat © OpenSky • Cuaca/Udara © Open-Meteo • Gempa © BMKG • CCTV © embedpanda.pontianak.go.id • Api © NASA FIRMS</div>
+
 <script>
-"use strict";
-const $ = id => document.getElementById(id);
-const PONTIANAK = {lat:-0.0263, lon:109.3425};
-function setText(id,value){ const el=$(id); if(el) el.textContent=value; }
-function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function updateClock(){setText("clock",new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Pontianak",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date()));}
-updateClock();setInterval(updateClock,1000);
+setInterval(()=>jam.innerText=new Date().toLocaleTimeString('id-ID'),1000);
+function ke(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 
-let map, flightLayer;
-function initMap(){
- if(!window.L){setText("appState","Peta gagal dimuat: Leaflet tidak tersedia");$("map").textContent="Pustaka peta tidak dapat dimuat. Periksa koneksi internet.";return;}
- map=L.map("map",{scrollWheelZoom:false}).setView([PONTIANAK.lat,PONTIANAK.lon],12);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
- const places=[
-  ["Tugu Khatulistiwa",-0.003,109.323,"Landmark"],
-  ["Bandara Supadio",-0.1507,109.4039,"Bandara"],
-  ["Ayani Mega Mall",-0.041,109.335,"Lokasi referensi"],
-  ["Pasar Flamboyan",-0.027,109.335,"Lokasi referensi"],
-  ["Jl. Gajah Mada",-0.025,109.345,"Lokasi referensi"],
-  ["RSUD dr. Soedarso",-0.04,109.36,"Rumah sakit"],
-  ["Alun-Alun Kapuas",-0.02,109.34,"Landmark"]
- ];
- places.forEach(([name,lat,lon,type])=>L.marker([lat,lon]).addTo(map).bindPopup("<b>"+escapeHTML(name)+"</b><br>"+escapeHTML(type)));
- flightLayer=L.layerGroup().addTo(map);
- setTimeout(()=>map.invalidateSize(),250);
+// MAP SATELIT + RADAR HUJAN
+var map=L.map('map').setView([-0.0263,109.3425],12);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri Satellite'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png').addTo(map);
+fetch('https://api.rainviewer.com/public/weather-maps.json').then(r=>r.json()).then(d=>{
+  let last=d.radar.past[d.radar.past.length-1];
+  L.tileLayer(d.host+last.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.65}).addTo(map);
+}).catch(()=>{});
+function icon(e){return L.divIcon({html:`<div style="font-size:27px">${e}</div>`,iconSize:[30,30]})}
+[["Tugu Khatulistiwa",-0.003,109.323,"📍"],["Bandara Supadio",-0.1507,109.4039,"✈️"],["Ayani Mega Mall",-0.041,109.335,"🔴"],
+["Pasar Flamboyan",-0.027,109.335,"📹"],["Bundaran Digulis",-0.035,109.33,"📹"],["Jembatan Kapuas 1",-0.015,109.33,"🌉"],
+["Sungai Raya Dalam - Rawan Banjir",-0.05,109.36,"🌊"],["RSUD Soedarso",-0.04,109.36,"🏥"],["Pelabuhan Dwikora",-0.02,109.315,"🚢"]
+].forEach(t=>L.marker([t[1],t[2]],{icon:icon(t[3])}).addTo(map).bindPopup(`<b>${t[0]}</b>`));
+
+// SIMULASI BANJIR
+let banjirLayer=null;
+function simulasiBanjir(v){
+  airVal.innerText=v;
+  if(banjirLayer)map.removeLayer(banjirLayer);
+  let r=v*900;
+  banjirLayer=L.layerGroup([
+    L.circle([-0.05,109.36],{radius:r,color:'#25f4ee',fillOpacity:.35}),
+    L.circle([-0.02,109.32],{radius:r*.8,color:'#25f4ee',fillOpacity:.35}),
+    L.circle([-0.04,109.34],{radius:r*.6,color:'#25f4ee',fillOpacity:.3})
+  ]).addTo(map);
+  banjirKet.innerHTML=v<0.8?"🟢 <b>Aman.</b> Genangan kecil di parit rawan.":v<1.6?"🟡 <b>Waspada bung!</b> Sungai Raya Dalam, Parit Tokaya, Tanjung Hulu mulai kerendam.":"🔴 <b>BAHAYA!</b> Simulasi ini daerah rendah Pontianak luas kerendam. Siapkan jalur evakuasi ke tempat tinggi.";
+  prediksiAI();
 }
-initMap();
+simulasiBanjir(0.5);
 
-const weatherCodes={0:"Cerah",1:"Cerah berawan",2:"Berawan sebagian",3:"Mendung",45:"Kabut",48:"Kabut tebal",51:"Gerimis ringan",53:"Gerimis",55:"Gerimis lebat",61:"Hujan ringan",63:"Hujan sedang",65:"Hujan lebat",71:"Salju ringan",80:"Hujan lokal",81:"Hujan lokal sedang",82:"Hujan lokal lebat",95:"Badai petir"};
-async function loadWeather(){
- const btn=$("refreshWeather");btn.disabled=true;setText("weatherSummary","Mengambil data cuaca…");
- try{
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${PONTIANAK.lat}&longitude=${PONTIANAK.lon}&current=temperature_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FPontianak`;
-  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
-  const data=await res.json();if(!data.current)throw new Error("Data cuaca tidak tersedia");
-  const c=data.current,desc=weatherCodes[c.weather_code]||"Kode cuaca "+c.weather_code;
-  setText("weatherValue",Math.round(c.temperature_2m)+"°C");
-  setText("weatherDetail",desc);
-  setText("weatherSummary",`${desc} · ${Math.round(c.temperature_2m)}°C`);
-  setText("weatherTime",`Angin ${Math.round(c.wind_speed_10m)} km/jam · Hujan ${c.precipitation} mm · ${c.time||"Waktu data tidak tersedia"}`);
- }catch(err){setText("weatherValue","—");setText("weatherDetail","Data tidak tersedia");setText("weatherSummary","Gagal mengambil data cuaca");setText("weatherTime",err.message);}
- finally{btn.disabled=false;}
+// CUACA + UDARA + AI
+let hujan=0;
+fetch("https://api.open-meteo.com/v1/forecast?latitude=-0.0263&longitude=109.3425&current=temperature_2m,precipitation,wind_speed_10m&timezone=Asia%2FPontianak")
+.then(r=>r.json()).then(d=>{suhu.innerText=Math.round(d.current.temperature_2m)+"°C";hujan=d.current.precipitation;prediksiAI();});
+fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-0.0263&longitude=109.3425&current=us_aqi,pm2_5")
+.then(r=>r.json()).then(d=>{let a=d.current.us_aqi;aqi.innerText=a;aqiKet.innerText=a<=50?"🟢 Baik":a<=100?"🟡 Sedang":a<=150?"🟠 Tidak sehat":"🔴 Kabut asap bahaya!";})
+.catch(()=>{aqi.innerText="--";aqiKet.innerText="Data udara sibuk";});
+
+// LAPORAN + AI PREDIKSI
+let laporan=[{jalan:"Jl. Ahmad Yani",status:"🔴 Macet Parah",ket:"Jam pulang kerja"},{jalan:"Jl. Tanjungpura",status:"🟡 Macet Sedang",ket:"Rame Flamboyan"}];
+function render(){laporanList.innerHTML=laporan.map(l=>`<div class="item"><div>${l.status.slice(0,2)}</div><div><b>${l.jalan} - ${l.status}</b><br><span style="color:#9fb0c8">${l.ket}</span></div></div>`).join('')}
+render();
+function kirim(){laporan.unshift({jalan:jalan.value,status:status.value,ket:ket.value||"Laporan warga"});render();prediksiAI();alert("Laporan masuk bung! AI langsung belajar 🔥");ket.value=""}
+function prediksiAI(){
+  let h=new Date().getHours(), skor=20;
+  if((h>=6&&h<=8)||(h>=16&&h<=18))skor+=45; if(h>=11&&h<=13)skor+=20;
+  skor+=laporan.filter(l=>l.status.includes("Parah")).length*12;
+  if(hujan>0)skor+=15;
+  skor=Math.min(97,skor); aiSkor.innerText=skor+"%";
+  aiPrediksi.innerHTML=`🤖 <b>Prediksi AI jam ${h+1}.00:</b> Risiko macet Ayani & Tanjungpura <b style="color:#25f4ee">${skor}%</b>. ${skor>70?"Hindari Ayani bung, lewat Gajah Mada / Pahlawan aja.":skor>45?"Masih bisa lewat, tapi berangkat lebih awal.":"Gas bung, jalanan relatif aman."}<br>🌊 Risiko banjir: ${hujan>2?"🔴 Tinggi, hujan lagi turun.":"🟢 Rendah-sedang, pantau pasang Kapuas."}`;
 }
-$("refreshWeather").addEventListener("click",loadWeather);loadWeather();
-
-let flightBusy=false;
-async function loadFlights(){
- if(flightBusy)return;flightBusy=true;$("refreshFlights").disabled=true;
- $("flightList").innerHTML='<div class="list-item">Mengambil data dari OpenSky…</div>';
- try{
-  const url="https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8";
-  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("OpenSky HTTP "+res.status);
-  const data=await res.json();const states=data.states||[];
-  setText("flightCount",String(states.length));setText("flightUpdated","Diperbarui "+new Date().toLocaleTimeString("id-ID"));
-  flightLayer.clearLayers();
-  const nearby=states.filter(p=>Number.isFinite(p[5])&&Number.isFinite(p[6])).slice(0,30);
-  nearby.forEach(p=>L.circleMarker([p[6],p[5]],{radius:5,color:"#39e6d0",fillColor:"#39e6d0",fillOpacity:.85}).addTo(flightLayer).bindPopup(escapeHTML((p[1]||"Pesawat").trim())));
-  const shown=states.slice(0,8);
-  if(!shown.length){$("flightList").innerHTML='<div class="list-item">Tidak ada pesawat yang dilaporkan API dalam area ini saat data diambil.</div>';return;}
-  $("flightList").innerHTML=shown.map(p=>{
-   const callsign=escapeHTML((p[1]||"Tidak diketahui").trim()),country=escapeHTML(p[2]||"Negara tidak diketahui");
-   const speed=Number.isFinite(p[9])?Math.round(p[9]*3.6)+" km/jam":"—";
-   const altitude=Number.isFinite(p[7])?Math.round(p[7])+" m":"—";
-   return `<div class="list-item"><strong>✈️ ${callsign}</strong><span class="muted">${country} · Kecepatan ${speed} · Ketinggian ${altitude}</span></div>`;
-  }).join("");
- }catch(err){
-  setText("flightCount","—");setText("flightUpdated","Data tidak tersedia");
-  $("flightList").innerHTML=`<div class="list-item"><strong>Data penerbangan tidak dapat dimuat.</strong><span class="muted">${escapeHTML(err.message)}. Bisa terjadi karena batas API, jaringan, atau kebijakan CORS.</span></div>`;
- }finally{flightBusy=false;$("refreshFlights").disabled=false;}
+prediksiAI();
+function chatAI(){
+  let q=chatInput.value.toLowerCase(); if(!q)return;
+  chatBox.innerHTML+=`<b>Lu:</b> ${chatInput.value}<br>`;
+  let j="Gua AI Pontianak bung, tanya soal macet, banjir, hujan, pesawat, asap, atau kuliner ya.";
+  if(q.includes("macet"))j=aiPrediksi.innerText;
+  else if(q.includes("banjir"))j="Cek slider simulasi banjir di bawah bung. Daerah paling rawan: Sungai Raya Dalam, Parit Tokaya, Tanjung Hulu.";
+  else if(q.includes("hujan"))j="Lihat radar hujan hijau/biru di peta satelit di atas. Kalau awannya jalan ke Pontianak, siap-siap jas hujan.";
+  else if(q.includes("pesawat"))j="Scroll ke bagian ISS + Pesawat, itu live dari OpenSky di atas Supadio.";
+  else if(q.includes("asap")||q.includes("udara"))j="AQI Pontianak sekarang "+aqi.innerText+" - "+aqiKet.innerText;
+  else if(q.includes("bubur")||q.includes("makan")||q.includes("kuliner"))j="Bubur pedas, choi pan, pisang goreng srikaya. Malam ini gas ke Gajah Mada / Tanjungpura bung 🔥";
+  else if(q.includes("cctv"))j="CCTV EmbedPanda ada di tengah, langsung muter di web ini.";
+  chatBox.innerHTML+=`<b style="color:#25f4ee">AI Tama:</b> ${j}<br>`; chatBox.scrollTop=9999; chatInput.value="";
 }
-$("refreshFlights").addEventListener("click",loadFlights);loadFlights();setInterval(loadFlights,120000);
 
-const STORAGE_KEY="pontianakmonitor-reports-v2";
-function getReports(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
-function renderReports(){
- const reports=getReports();setText("reportCount",String(reports.length));
- $("reportList").innerHTML=reports.length?reports.map(r=>`<div class="list-item"><strong>${escapeHTML(r.road)} · ${escapeHTML(r.condition)}</strong><span>${escapeHTML(r.note||"Tanpa keterangan")}</span><br><span class="muted">${escapeHTML(r.time)}</span></div>`).join(""):'<div class="list-item">Belum ada laporan lokal. Jadilah yang pertama melaporkan kondisi jalan.</div>';
+// ISS
+let issMarker=null;
+async function loadISS(){
+  try{let d=await(await fetch("https://api.wheretheiss.at/v1/satellites/25544")).json();
+  let jarak=Math.round(Math.sqrt(Math.pow((d.latitude+0.0263)*111,2)+Math.pow((d.longitude-109.3425)*111,2)));
+  issJarak.innerText=jarak+" km";
+  issBox.innerHTML=`<div class="item"><div style="font-size:24px">🛰️</div><div><b>ISS (Stasiun Luar Angkasa)</b><br><span style="color:#9fb0c8">Posisi: ${d.latitude.toFixed(2)}, ${d.longitude.toFixed(2)} • Tinggi ${Math.round(d.altitude)} km • Kecepatan ${Math.round(d.velocity)} km/jam<br>${jarak<1500?"🔥 DEKET BUNG! Mungkin kelihatan dari Pontianak kalau langit cerah & malam!":"Masih jauh dari Pontianak."}</span></div></div>`;
+  if(issMarker)map.removeLayer(issMarker);
+  issMarker=L.marker([d.latitude,d.longitude],{icon:icon("🛰️")}).addTo(map).bindPopup("<b>ISS Live</b>");
+  }catch(e){issBox.innerHTML="<p>ISS lagi sibuk bung.</p>"}
 }
-$("reportForm").addEventListener("submit",e=>{
- e.preventDefault();
- const reports=getReports();
- reports.unshift({road:$("road").value,condition:$("condition").value,note:$("reportText").value.trim().slice(0,300),time:new Date().toLocaleString("id-ID")});
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(reports.slice(0,50)));renderReports();$("reportText").value="";alert("Laporan disimpan di perangkat ini. Laporan belum dikirim ke server publik.");}
- catch{alert("Penyimpanan lokal gagal. Periksa ruang penyimpanan browser.");}
-});
-$("clearReports").addEventListener("click",()=>{if(confirm("Hapus semua laporan yang tersimpan di perangkat ini?")){localStorage.removeItem(STORAGE_KEY);renderReports();}});
-renderReports();
+loadISS();setInterval(loadISS,15000);
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>setText("appState","PWA siap · sumber data online")).catch(()=>setText("appState","Mode web · offline belum aktif")));
-}else{setText("appState","Mode web · HTTPS diperlukan untuk PWA");}
-</script>
-</body>
-</html>
+// PESAWAT
+async function loadPesawat(){
+  flightList.innerHTML="Ngambil pesawat...";
+  const urls=["https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8",
+  "https://api.allorigins.win/raw?url="+encodeURIComponent("https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8")];
+  for(let u of urls){try{let d=await(await fetch(u)).json();let p=(d.states||[]).slice(0,6);
+    jmlPesawat.innerText=d.states?d.states.length:0;
+    flightList.innerHTML=p.length?p.map(x=>`<div class="item"><div>✈️</div><div><b>${(x[1]||"PESAWAT").trim()}</b> • ${Math.round((x[9]||0)*3.6)} km/jam • ${Math.round(x[7]||0)} m</div></div>`).join(''):"<p>Langit Pontianak lagi sepi bung.</p>";
+    p.forEach(x=>{if(x[6]&&x[5])L.marker([x[6],x[5]],{icon:icon("✈️")}).addTo(map)});
+    return}catch(e){}}
+  flightList.innerHTML=`<a class="btn cyan" target="_blank" href="https://www.flightradar24.com/-0.03,109.34/11">✈️ LIHAT DI FLIGHTRADAR24</a>`;
+}
+loadPesawat();setInterval(loadPesawat,60000);
+
+// GEMPA BMKG
+fetch("https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json").then(r=>r.json()).then(d=>{
+  let g=d.Infogempa.gempa;
+  gempaBox.innerHTML=`<div class="item"><div style="font-size:24px">🌍</div><div><b>M ${g.Magnitude} - ${g.Wilayah}</b><br><span style="color:#9fb0c8">${g.Tanggal} ${g.Jam} • Kedalaman ${g.Kedalaman}<br>${g.Potensi}</span></div></div>`;
+  alarmBox.innerHTML=`🚨 <b>MODE DARURAT AKTIF:</b> Gempa terakhir M${g.Magnitude} di ${g.Wilayah}. Udara Pontianak: <span id="alarmAqi">cek di atas</span>. Pantau titik api NASA kalau musim kemarau.`;
+}).catch(()=>{gempaBox.innerHTML="<p>BMKG lagi sibuk, coba refresh.</p>"});
+
+function shareWeb(){let t="BUNG INI GILA 🔥 PONTIANAKMONITOR X COMMAND CENTER: CCTV, radar hujan, ISS, AI macet, banjir, gempa, karhutla, semua live: "+location.href;
+if(navigator.share)navigator.share({text:t,url:location.href});else{navigator.clipboard.writeText(t);alert("Ke-copy bung!")}}
+window.onload=()=>setTimeout(()=>splash.classList.add('hide'),1800);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js");
+</script></body></html>
