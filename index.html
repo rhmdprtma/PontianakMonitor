@@ -1,317 +1,968 @@
 <!DOCTYPE html>
-<html lang="id"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PONTIANAKMONITOR X - COMMAND CENTER by Tama-ID</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#04070f"><meta name="description" content="Command Center informasi publik Pontianak: peta, cuaca, kualitas udara, ISS, pesawat, CCTV, dan laporan warga."><meta name="color-scheme" content="dark">
-<link rel="icon" href="media/icon.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#04070f">
+<meta name="description" content="Command Center informasi publik Pontianak: peta, cuaca, kualitas udara, ISS, pesawat, CCTV, dan laporan warga.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="./media/icon.png">
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#04070f;color:#fff;font-family:Arial}
-#splash{position:fixed;inset:0;background:#04070f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.5s}
-#splash.hide{opacity:0;visibility:hidden}#splash img{width:130px;height:130px;border-radius:32px;border:3px solid #25f4ee}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#04070f;color:#fff;font-family:Arial,sans-serif}
+#splash{position:fixed;inset:0;background:#04070f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash img{width:130px;height:130px;object-fit:cover;border-radius:32px;border:3px solid #25f4ee}
 .top{padding:12px 14px;background:#0a1425;position:sticky;top:0;z-index:1000;display:flex;gap:10px;align-items:center;border-bottom:1px solid #263650}
-.top img{width:46px;height:46px;border-radius:50%;border:2px solid #25f4ee}.top b span{color:#25f4ee}.top small{color:#9fb0c8;display:block;font-size:11px}
-.live{background:#fe2c55;padding:3px 8px;border-radius:20px;font-size:10px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.4}}
-.stats{display:flex;gap:8px;padding:10px;overflow-x:auto}.stat{min-width:128px;background:#111b2c;border:1px solid #263650;border-radius:14px;padding:10px}.stat b{display:block;font-size:17px}.stat small{color:#9fb0c8;font-size:11px}
-#map{height:58vh;min-height:320px;background:#000}.tabs button{font-size:12px}.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #25f4ee;outline-offset:2px}.muted{color:#9fb0c8;font-size:12px}.panel{padding:12px}.card{background:#111b2c;border:1px solid #263650;border-radius:16px;padding:13px;margin-bottom:11px}
-.card h3{margin:0 0 7px;font-size:14px}.card p{margin:0;color:#cfe3ff;font-size:13px;line-height:1.6}
+.top img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:2px solid #25f4ee}
+.top b span{color:#25f4ee}
+.top small{color:#9fb0c8;display:block;font-size:11px;margin-top:3px}
+.live{background:#167c78;padding:3px 8px;border-radius:20px;font-size:10px}
+.stats{display:flex;gap:8px;padding:10px;overflow-x:auto}
+.stat{min-width:128px;background:#111b2c;border:1px solid #263650;border-radius:14px;padding:10px}
+.stat b{display:block;font-size:17px}
+.stat small{color:#9fb0c8;font-size:11px}
+#map{height:58vh;min-height:320px;background:#000}
+.tabs{display:flex;gap:7px;padding:10px;overflow-x:auto}
+.tabs button{background:#1b2940;color:#fff;border:1px solid #344966;padding:9px 13px;border-radius:20px;white-space:nowrap;font-size:12px;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #25f4ee;outline-offset:2px}
+.muted{color:#9fb0c8;font-size:12px}
+.panel{padding:12px}
+.card{background:#111b2c;border:1px solid #263650;border-radius:16px;padding:13px;margin-bottom:11px;scroll-margin-top:78px}
+.card h3{margin:0 0 7px;font-size:14px}
+.card p{margin:0;color:#cfe3ff;font-size:13px;line-height:1.6}
 .btn{width:100%;padding:13px;border:0;border-radius:11px;font-weight:900;margin-top:9px;cursor:pointer;text-decoration:none;display:block;text-align:center}
-.red{background:#fe2c55;color:#fff}.cyan{background:#25f4ee;color:#000}.dark{background:#1b2940;color:#fff;border:1px solid #344966}
+.red{background:#fe2c55;color:#fff}
+.cyan{background:#25f4ee;color:#000}
+.dark{background:#1b2940;color:#fff;border:1px solid #344966}
 select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #344966;background:#0a1425;color:#fff;margin-top:7px}
-.tabs{display:flex;gap:7px;padding:10px;overflow-x:auto}.tabs button{background:#1b2940;color:#fff;border:1px solid #344966;padding:9px 13px;border-radius:20px;white-space:nowrap}
 .item{display:flex;gap:9px;background:#0a1425;border:1px solid #263650;border-radius:11px;padding:9px;margin-top:7px;font-size:13px;line-height:1.5}
 .panda{width:100%;height:600px;border:1px solid #344966;border-radius:13px;background:#000;margin-top:9px}
 #chatBox{height:220px;overflow:auto;background:#0a1425;border:1px solid #263650;border-radius:12px;padding:10px;font-size:13px;line-height:1.6}
-input[type=range]{padding:0}.footer{text-align:center;color:#64748b;font-size:11px;line-height:1.6;padding:12px}
-.alarm{background:#3a0a14;border:1px solid #fe2c55;border-radius:13px;padding:11px;margin:0 12px 10px;font-size:13px;line-height:1.5}
-</style></head><body>
+input[type=range]{padding:0}
+.footer{text-align:center;color:#64748b;font-size:11px;line-height:1.6;padding:12px}
+.alarm{background:#182438;border:1px solid #344966;border-radius:13px;padding:11px;margin:0 12px 10px;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
 
-<div id="splash"><img src="media/logo.png" onerror="this.src='media/icon.png'"><b style="margin-top:14px;font-size:22px">PONTIANAK<span style="color:#25f4ee">MONITOR X</span></b><small style="color:#9fb0c8">COMMAND CENTER • by TAMA-ID</small></div>
+<div id="splash">
+<img src="./media/logo.png" alt="Logo PontianakMonitor" onerror="this.onerror=null;this.src='./media/icon.png'">
+<b style="margin-top:14px;font-size:22px">PONTIANAK<span style="color:#25f4ee">MONITOR X</span></b>
+<small style="color:#9fb0c8">COMMAND CENTER • by TAMA-ID</small>
+</div>
 
-<div class="top"><img src="media/logo.png" onerror="this.src='media/icon.png'"><div><b>PONTIANAK<span>MONITOR X</span></b><small>COMMAND CENTER • <span class="live">● LIVE</span> <span id="jam"></span> WIB</small></div></div>
+<header class="top">
+<img src="./media/logo.png" alt="Logo" onerror="this.onerror=null;this.src='./media/icon.png'">
+<div>
+<b>PONTIANAK<span>MONITOR X</span></b>
+<small>COMMAND CENTER • <span class="live">DATA PUBLIK</span> <span id="jam"></span> WIB</small>
+</div>
+</header>
 
-<div class="stats">
+<section class="stats" aria-label="Ringkasan data">
 <div class="stat"><b id="suhu">--°C</b><small>🌤️ Cuaca Pontianak</small></div>
-<div class="stat"><b id="aqi">--</b><small>😷 Udara / Kabut Asap<br><span id="aqiKet">Loading</span></small></div>
-<div class="stat"><b id="jmlPesawat">--</b><small>✈️ Pesawat Live</small></div>
+<div class="stat"><b id="aqi">--</b><small>😷 Kualitas udara<br><span id="aqiKet">Memuat data</span></small></div>
+<div class="stat"><b id="jmlPesawat">--</b><small>✈️ Pesawat terdeteksi</small></div>
 <div class="stat"><b id="issJarak">-- km</b><small>🛰️ Jarak ISS ke Pontianak</small></div>
-<div class="stat"><b id="aiSkor">--%</b><small>📊 Estimasi Risiko Macet<br>(bukan AI)</small></div>
+<div class="stat"><b id="aiSkor">--%</b><small>📊 Estimasi indikator macet<br>(bukan AI)</small></div>
+</section>
+
+<div class="alarm" id="alarmBox">
+ℹ️ Memuat informasi dari layanan publik. Tidak ada pemantauan banjir atau titik api otomatis pada halaman ini.
 </div>
 
-<div class="alarm" id="alarmBox">🚨 <b>MODE DARURAT:</b> Lagi ngecek gempa BMKG, titik api karhutla, dan banjir...</div>
+<nav class="tabs" aria-label="Navigasi">
+<button type="button" onclick="ke('map')">🗺️ Command Map</button>
+<button type="button" onclick="ke('cctv')">📹 CCTV</button>
+<button type="button" onclick="ke('ai')">🤖 Asisten</button>
+<button type="button" onclick="ke('darurat')">🚨 Darurat</button>
+<button type="button" onclick="ke('banjir')">🌊 Simulasi</button>
+<button type="button" onclick="ke('lapor')">🚦 Lapor</button>
+</nav>
 
-<div class="tabs">
-<button onclick="ke('map')">🗺️ Command Map</button><button onclick="ke('cctv')">📹 CCTV</button><button onclick="ke('ai')">🤖 AI</button>
-<button onclick="ke('darurat')">🚨 Darurat</button><button onclick="ke('banjir')">🌊 Banjir</button><button onclick="ke('lapor')">🚦 Lapor</button>
-</div>
+<div id="map" role="region" aria-label="Peta Pontianak"></div>
 
-<div id="map"></div>
 <div style="display:flex;gap:7px;flex-wrap:wrap;margin:9px 12px;font-size:11px">
-<span>🛰️ Satelit</span><span>🌧️ Radar Hujan</span><span>✈️ Pesawat</span><span>🚢 Kapal Kapuas</span><span>🔥 Titik Api</span><span>🌊 Banjir</span><span>📹 CCTV</span>
+<span>🛰️ Peta satelit</span>
+<span>🌧️ Radar (jika tersedia)</span>
+<span>✈️ Pesawat</span>
+<span>🚢 Kapal Kapuas (tautan eksternal)</span>
+<span>📍 Lokasi referensi</span>
 </div>
 
-<div class="panel">
+<main class="panel">
 
-<div class="card" id="ai"><h3>💬 ASISTEN INFORMASI PONTIANAK</h3>
-<p id="aiPrediksi">Mengolah indikator sederhana dari jam, cuaca, dan laporan lokal. Ini bukan prediksi AI atau data lalu lintas resmi.</p>
-<div id="chatBox" style="margin-top:10px"><b style="color:#25f4ee">AI Tama:</b> Halo bung! Tanya gua: "macet?", "banjir?", "hujan?", "pesawat?", "bubur pedas?"<br></div>
-<input id="chatInput" placeholder="Tanya AI Pontianak di sini..." onkeydown="if(event.key==='Enter')chatAI()">
-<button class="btn cyan" onclick="chatAI()">KIRIM KE AI</button></div>
+<section class="card" id="ai">
+<h3>💬 ASISTEN INFORMASI PONTIANAK</h3>
+<p id="aiPrediksi">Mengolah indikator sederhana. Bukan prediksi AI atau data lalu lintas resmi.</p>
+<div id="chatBox" style="margin-top:10px">
+<div><b style="color:#25f4ee">Asisten Tama:</b> Halo! Tanya tentang cuaca, udara, macet, banjir, pesawat, ISS, CCTV, atau gempa.</div>
+</div>
+<input id="chatInput" placeholder="Tanya informasi di sini..." autocomplete="off">
+<button class="btn cyan" type="button" onclick="chatAI()">KIRIM</button>
+</section>
 
-<div class="card" id="cctv"><h3>📹 X1 - CCTV LIVE EMBEDPANDA PEMKOT</h3>
-<p>Portal CCTV publik. Jika tidak tampil, situs sumber mungkin membatasi tampilan dalam iframe. Ketersediaan kamera mengikuti portal sumber.</p>
-<iframe class="panda" src="https://embedpanda.pontianak.go.id" allowfullscreen></iframe>
-<button class="btn red" onclick="document.querySelector('.panda').src='https://embedpanda.pontianak.go.id'">🔄 REFRESH CCTV</button></div>
+<section class="card" id="cctv">
+<h3>📹 CCTV PUBLIK EMBEDPANDA</h3>
+<p>Portal CCTV publik. Jika tidak tampil, situs sumber mungkin membatasi iframe. Ketersediaan kamera mengikuti portal sumber.</p>
+<iframe class="panda" title="Portal CCTV publik Pontianak" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://embedpanda.pontianak.go.id" allowfullscreen></iframe>
+<a class="btn red" href="https://embedpanda.pontianak.go.id" target="_blank" rel="noopener noreferrer">BUKA PORTAL CCTV</a>
+</section>
 
-<div class="card" id="banjir"><h3>🌊 X1 - SIMULASI BANJIR + PASANG KAPUAS</h3>
-<p>Simulasi visual lingkaran pada peta berdasarkan nilai slider, bukan pengukuran tinggi muka air, peta genangan, atau peringatan banjir resmi.</p>
-<b>Air Naik: <span id="airVal">0.5</span> meter</b>
-<input type="range" min="0" max="3" step="0.1" value="0.5" oninput="simulasiBanjir(this.value)">
-<p id="banjirKet" style="margin-top:8px"></p></div>
+<section class="card" id="banjir">
+<h3>🌊 SIMULASI VISUAL BANJIR</h3>
+<p>Lingkaran pada peta hanya simulasi berdasarkan slider. Bukan pengukuran tinggi muka air, peta genangan, atau peringatan banjir resmi.</p>
+<b>Nilai simulasi: <span id="airVal">0.5</span></b>
+<input id="airSlider" type="range" min="0" max="3" step="0.1" value="0.5">
+<p id="banjirKet" style="margin-top:8px">Radius simulasi awal.</p>
+</section>
 
-<div class="card"><h3>🛰️ X1 - ISS + PESAWAT + KAPAL KAPUAS LIVE</h3>
-<div id="issBox"><p>Ngambil posisi ISS...</p></div>
-<div id="flightList"><p>Ngambil pesawat...</p></div>
-<a class="btn dark" target="_blank" href="https://www.marinetraffic.com/en/ais/home/centerx:109.3/centery:-0.0/zoom:11">🚢 LIHAT KAPAL LIVE DI SUNGAI KAPUAS</a>
-<button class="btn dark" onclick="loadPesawat();loadISS()">🔄 REFRESH LANGIT PONTIANAK</button></div>
+<section class="card">
+<h3>🛰️ ISS + PESAWAT + KAPAL KAPUAS</h3>
+<div id="issBox"><p>Memuat posisi ISS...</p></div>
+<div id="flightList"><p>Memuat data pesawat...</p></div>
+<a class="btn dark" target="_blank" rel="noopener noreferrer" href="https://www.marinetraffic.com/en/ais/home/centerx:109.3/centery:-0.0/zoom:11">🚢 LIHAT KAPAL DI SUNGAI KAPUAS</a>
+<button class="btn dark" type="button" onclick="loadPesawat();loadISS()">🔄 REFRESH DATA</button>
+</section>
 
-<div class="card" id="darurat"><h3>🚨 X3 - MODE DARURAT KALBAR</h3>
-<p><b>Gempa Terakhir BMKG:</b></p><div id="gempaBox"><p>Loading BMKG...</p></div>
-<p style="margin-top:10px"><b>🔥 Karhutla / Titik Api:</b> Data satelit NASA FIRMS, fokus Kalbar.</p>
-<a class="btn red" target="_blank" href="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@109.3,-0.0,8z">🔥 BUKA PETA TITIK API NASA - KALBAR</a>
-<a class="btn dark" target="_blank" href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/61.71">🌧️ PRAKIRAAN RESMI BMKG PONTIANAK</a></div>
+<section class="card" id="darurat">
+<h3>🚨 INFORMASI DARURAT KALBAR</h3>
+<p><b>Gempa terakhir pada feed BMKG:</b></p>
+<div id="gempaBox"><p>Memuat feed BMKG...</p></div>
+<p style="margin-top:10px"><b>🔥 Titik api / karhutla:</b> Halaman ini belum mengambil data FIRMS secara otomatis. Buka peta NASA untuk melihat data sumber.</p>
+<a class="btn red" target="_blank" rel="noopener noreferrer" href="https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@109.3,-0.0,8z">🔥 BUKA PETA TITIK API NASA</a>
+<a class="btn dark" target="_blank" rel="noopener noreferrer" href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/61.71">🌧️ PRAKIRAAN RESMI BMKG PONTIANAK</a>
+</section>
 
-<div class="card" id="lapor"><h3>🚦 LAPORAN WARGA (TERSIMPAN DI PERANGKAT INI)</h3>
+<section class="card" id="lapor">
+<h3>🚦 LAPORAN WARGA (TERSIMPAN DI PERANGKAT INI)</h3>
 <div id="laporanList"></div>
-<select id="jalan"><option>Jl. Ahmad Yani</option><option>Jl. Tanjungpura</option><option>Jl. Gajah Mada</option><option>Jl. Sungai Raya Dalam</option><option>Jembatan Kapuas 1</option><option>Jl. Adisucipto</option></select>
-<select id="status"><option>🔴 Macet Parah</option><option>🟡 Macet Sedang</option><option>🟢 Lancar</option><option>🌊 Banjir</option><option>🔥 Ada Asap / Kebakaran</option></select>
-<textarea id="ket" placeholder="Keterangan laporan lu..."></textarea>
-<button class="btn red" onclick="kirim()">KIRIM LAPORAN</button>
-<button class="btn cyan" onclick="shareWeb()">📤 BAGIKAN COMMAND CENTER INI</button></div>
 
-</div>
-<div class="footer">© 2026 PontianakMonitor X by TAMA-ID<br><b style="color:#fff">⚠️ BUKAN web resmi Pemkot/Dishub/Polisi/BMKG. Buatan warga, data publik.</b><br>
-Peta © Esri/Carto • Radar © RainViewer (jika tersedia) • Pesawat © OpenSky (jika tersedia) • Cuaca/Udara © Open-Meteo • Gempa © BMKG • CCTV © portal EmbedPanda • Titik api: NASA FIRMS</div>
+<label for="jalan" class="muted">Lokasi</label>
+<select id="jalan">
+<option>Jl. Ahmad Yani</option>
+<option>Jl. Tanjungpura</option>
+<option>Jl. Gajah Mada</option>
+<option>Jl. Sungai Raya Dalam</option>
+<option>Jembatan Kapuas 1</option>
+<option>Jl. Adisucipto</option>
+</select>
+
+<label for="status" class="muted">Kondisi</label>
+<select id="status">
+<option>🔴 Macet Parah</option>
+<option>🟡 Macet Sedang</option>
+<option>🟢 Lancar</option>
+<option>🌊 Banjir</option>
+<option>🔥 Ada Asap / Kebakaran</option>
+</select>
+
+<label for="ket" class="muted">Keterangan</label>
+<textarea id="ket" maxlength="240" placeholder="Keterangan laporan..."></textarea>
+
+<button class="btn red" type="button" onclick="kirim()">KIRIM LAPORAN</button>
+<button class="btn cyan" type="button" onclick="shareWeb()">📤 BAGIKAN COMMAND CENTER</button>
+</section>
+</main>
+
+<footer class="footer">
+© 2026 PontianakMonitor X by TAMA-ID<br>
+<b style="color:#fff">⚠️ Bukan situs resmi Pemkot, Dishub, Polisi, BMKG, atau BPBD. Data berasal dari layanan publik dan dapat terlambat/tidak tersedia.</b><br>
+Peta © Esri/CARTO • Radar © RainViewer (jika tersedia) • Pesawat © OpenSky (jika tersedia) • Cuaca/udara © Open-Meteo • Gempa © BMKG • CCTV © portal EmbedPanda • Titik api: NASA FIRMS (tautan eksternal)
+</footer>
 
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-const PONTIANAK = { lat: -0.0263, lon: 109.3425 };
-const setText = (id, value) => { const el=$(id); if(el) el.textContent=String(value); };
-const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const safeJSON = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const timeoutFetch = async (url, ms=12000) => {
-  const controller = new AbortController();
-  const timer = setTimeout(()=>controller.abort(), ms);
-  try { const response=await fetch(url,{signal:controller.signal,cache:"no-store"}); if(!response.ok) throw new Error(`HTTP ${response.status}`); return await response.json(); }
-  finally { clearTimeout(timer); }
+
+const $=id=>document.getElementById(id);
+const PONTIANAK={lat:-0.0263,lon:109.3425};
+
+const setText=(id,value)=>{
+ const el=$(id);
+ if(el)el.textContent=String(value);
 };
 
-function updateClock(){ setText("jam",new Date().toLocaleTimeString("id-ID",{timeZone:"Asia/Pontianak"})); }
-updateClock(); setInterval(updateClock,1000);
-function ke(id){ const el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+const safeJSON=(key,fallback)=>{
+ try{
+  return JSON.parse(localStorage.getItem(key))??fallback;
+ }catch{
+  return fallback;
+ }
+};
 
-// PETA: lokasi penanda bersifat referensi, bukan kondisi lalu lintas live.
-let map=null, flightLayer=null, issMarker=null, banjirLayer=null;
+async function timeoutFetch(url,ms=12000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),ms);
+
+ try{
+  const response=await fetch(url,{
+   signal:controller.signal,
+   cache:"no-store"
+  });
+
+  if(!response.ok)throw new Error("HTTP "+response.status);
+
+  return await response.json();
+ }finally{
+  clearTimeout(timer);
+ }
+}
+
+/* JAM PONTIANAK */
+
+function updateClock(){
+ setText("jam",new Date().toLocaleTimeString("id-ID",{
+  timeZone:"Asia/Pontianak"
+ }));
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+/* NAVIGASI */
+
+function ke(id){
+ const el=$(id);
+
+ if(!el)return;
+
+ el.scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+
+ if(id==="map"&&map){
+  setTimeout(()=>map.invalidateSize(),350);
+ }
+}
+
+/* PETA */
+
+let map=null;
+let flightLayer=null;
+let issMarker=null;
+let banjirLayer=null;
+
 const basePoints=[
- ["Tugu Khatulistiwa",-0.003,109.323,"📍"],["Bandara Supadio",-0.1507,109.4039,"✈️"],
- ["Ayani Mega Mall",-0.041,109.335,"📍"],["Pasar Flamboyan",-0.027,109.335,"📍"],
- ["Bundaran Digulis",-0.035,109.33,"📍"],["Jembatan Kapuas 1",-0.015,109.33,"🌉"],
- ["Sungai Raya Dalam (referensi)",-0.05,109.36,"🌊"],["RSUD Soedarso",-0.04,109.36,"🏥"],
+ ["Tugu Khatulistiwa",-0.003,109.323,"📍"],
+ ["Bandara Supadio",-0.1507,109.4039,"✈️"],
+ ["Ayani Mega Mall",-0.041,109.335,"📍"],
+ ["Pasar Flamboyan",-0.027,109.335,"📍"],
+ ["Bundaran Digulis",-0.035,109.33,"📍"],
+ ["Jembatan Kapuas 1",-0.015,109.33,"🌉"],
+ ["Sungai Raya Dalam (referensi)",-0.05,109.36,"🌊"],
+ ["RSUD Soedarso",-0.04,109.36,"🏥"],
  ["Pelabuhan Dwikora",-0.02,109.315,"🚢"]
 ];
-function emojiIcon(emoji){ return L.divIcon({className:"",html:`<div aria-hidden="true" style="font-size:25px;text-shadow:0 1px 4px #000">${emoji}</div>`,iconSize:[30,30],iconAnchor:[15,15]}); }
+
+function emojiIcon(emoji){
+ return L.divIcon({
+  className:"",
+  html:`<div aria-hidden="true" style="font-size:25px;text-shadow:0 1px 4px #000">${emoji}</div>`,
+  iconSize:[30,30],
+  iconAnchor:[15,15]
+ });
+}
+
 function initMap(){
-  if(!window.L){ $("map").textContent="Peta gagal dimuat. Periksa koneksi internet lalu muat ulang."; return; }
-  map=L.map("map").setView([PONTIANAK.lat,PONTIANAK.lon],12);
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"}).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"Labels © CARTO"}).addTo(map);
-  basePoints.forEach(p=>L.marker([p[1],p[2]],{icon:emojiIcon(p[3])}).addTo(map).bindPopup(`<b>${escapeHTML(p[0])}</b><br><small>Penanda lokasi referensi</small>`));
-  loadRadar(); setTimeout(()=>map.invalidateSize(),300);
+ if(!window.L){
+  $("map").textContent="Peta gagal dimuat. Periksa koneksi internet lalu muat ulang.";
+  return;
+ }
+
+ map=L.map("map").setView([
+  PONTIANAK.lat,
+  PONTIANAK.lon
+ ],12);
+
+ L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+   maxZoom:19,
+   attribution:"Tiles © Esri"
+  }
+ ).addTo(map);
+
+ L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png",
+  {
+   maxZoom:19,
+   attribution:"Labels © CARTO"
+  }
+ ).addTo(map);
+
+ basePoints.forEach(p=>{
+  L.marker([p[1],p[2]],{
+   icon:emojiIcon(p[3])
+  })
+  .addTo(map)
+  .bindPopup(
+   `<b>${p[0]}</b><br><small>Penanda lokasi referensi, bukan status lalu lintas.</small>`
+  );
+ });
+
+ loadRadar();
+
+ setTimeout(()=>map.invalidateSize(),300);
+
+ // Tampilkan simulasi awal.
+ simulasiBanjir($("airSlider").value);
 }
+
+/* RADAR HUJAN */
+
 async function loadRadar(){
-  try{
-    const data=await timeoutFetch("https://api.rainviewer.com/public/weather-maps.json");
-    const frames=data?.radar?.past||[]; if(!frames.length||!data.host) throw new Error("Frame radar tidak tersedia");
-    const frame=frames[frames.length-1];
-    L.tileLayer(`${data.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:.55,attribution:"Radar © RainViewer",maxZoom:12}).addTo(map);
-  }catch(e){ console.warn("Radar tidak tersedia:",e); }
+ if(!map)return;
+
+ try{
+  const d=await timeoutFetch(
+   "https://api.rainviewer.com/public/weather-maps.json"
+  );
+
+  const frames=d?.radar?.past||[];
+
+  if(!frames.length||!d.host){
+   throw new Error("Frame radar tidak tersedia");
+  }
+
+  const f=frames[frames.length-1];
+
+  L.tileLayer(
+   `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,
+   {
+    opacity:.55,
+    attribution:"Radar © RainViewer",
+    maxZoom:12
+   }
+  ).addTo(map);
+
+ }catch(e){
+  console.warn("Radar tidak tersedia:",e);
+ }
 }
+
 initMap();
 
-// Simulasi banjir: tidak boleh dibaca sebagai pengukuran atau peringatan aktual.
+/* SIMULASI BANJIR */
+
 function simulasiBanjir(value){
-  const v=Number(value); setText("airVal",v.toFixed(1));
-  if(!map) return;
-  if(banjirLayer) map.removeLayer(banjirLayer);
-  const radius=v*900;
-  banjirLayer=L.layerGroup([
-    L.circle([-0.05,109.36],{radius,color:"#25f4ee",fillOpacity:.22,weight:1}),
-    L.circle([-0.02,109.32],{radius:radius*.8,color:"#25f4ee",fillOpacity:.22,weight:1}),
-    L.circle([-0.04,109.34],{radius:radius*.6,color:"#25f4ee",fillOpacity:.2,weight:1})
-  ]).addTo(map);
-  const message=v<0.8?"Simulasi radius kecil.":v<1.6?"Simulasi radius sedang.":"Simulasi radius besar. Periksa informasi resmi jika ada potensi banjir.";
-  $("banjirKet").textContent=message+" Ini bukan status aman/siaga/bahaya aktual.";
-  prediksiAI();
+ const v=Number(value);
+
+ setText("airVal",v.toFixed(1));
+
+ if(!map)return;
+
+ if(banjirLayer){
+  map.removeLayer(banjirLayer);
+ }
+
+ const radius=v*900;
+
+ banjirLayer=L.layerGroup([
+  L.circle([-0.05,109.36],{
+   radius,
+   color:"#25f4ee",
+   fillOpacity:.22,
+   weight:1
+  }),
+
+  L.circle([-0.02,109.32],{
+   radius:radius*.8,
+   color:"#25f4ee",
+   fillOpacity:.22,
+   weight:1
+  }),
+
+  L.circle([-0.04,109.34],{
+   radius:radius*.6,
+   color:"#25f4ee",
+   fillOpacity:.2,
+   weight:1
+  })
+ ]).addTo(map);
+
+ $("banjirKet").textContent=
+  (v<.8?"Radius simulasi kecil.":
+   v<1.6?"Radius simulasi sedang.":
+   "Radius simulasi besar.")+
+  " Bukan status banjir aktual.";
 }
 
-// Cuaca dan kualitas udara dari Open-Meteo.
-let hujan=0, suhuTersedia=false;
+$("airSlider").addEventListener("input",e=>{
+ simulasiBanjir(e.target.value);
+});
+
+/* CUACA */
+
+let hujan=0;
+let cuacaTersedia=false;
+
 async function loadWeather(){
-  try{
-    const d=await timeoutFetch(`https://api.open-meteo.com/v1/forecast?latitude=${PONTIANAK.lat}&longitude=${PONTIANAK.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Asia%2FPontianak`);
-    if(!d.current) throw new Error("Data current kosong");
-    setText("suhu",`${Math.round(d.current.temperature_2m)}°C`); hujan=Number(d.current.precipitation)||0; suhuTersedia=true;
-  }catch(e){setText("suhu","Tidak tersedia");console.warn("Cuaca:",e);}
-  prediksiAI();
-}
-async function loadAir(){
-  try{
-    const d=await timeoutFetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${PONTIANAK.lat}&longitude=${PONTIANAK.lon}&current=us_aqi,pm2_5`);
-    const a=d?.current?.us_aqi; if(a==null) throw new Error("AQI kosong");
-    setText("aqi",Math.round(a)); setText("aqiKet",a<=50?"Baik":a<=100?"Sedang":a<=150?"Tidak sehat bagi kelompok sensitif":a<=200?"Tidak sehat":a<=300?"Sangat tidak sehat":"Berbahaya");
-  }catch(e){setText("aqi","--");setText("aqiKet","Data tidak tersedia");console.warn("Kualitas udara:",e);}
-}
-loadWeather(); loadAir(); setInterval(loadWeather,10*60*1000); setInterval(loadAir,30*60*1000);
+ try{
+  const d=await timeoutFetch(
+   `https://api.open-meteo.com/v1/forecast?latitude=${PONTIANAK.lat}&longitude=${PONTIANAK.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Asia%2FPontianak`
+  );
 
-// Laporan disimpan lokal di browser/perangkat ini, bukan dikirim ke server.
+  if(!d.current){
+   throw new Error("Data cuaca kosong");
+  }
+
+  setText("suhu",`${Math.round(d.current.temperature_2m)}°C`);
+
+  hujan=Number(d.current.precipitation)||0;
+  cuacaTersedia=true;
+
+ }catch(e){
+  setText("suhu","Tidak tersedia");
+  cuacaTersedia=false;
+  console.warn("Cuaca:",e);
+ }
+
+ prediksiAI();
+}
+
+/* KUALITAS UDARA */
+
+async function loadAir(){
+ try{
+  const d=await timeoutFetch(
+   `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${PONTIANAK.lat}&longitude=${PONTIANAK.lon}&current=us_aqi,pm2_5`
+  );
+
+  const a=d?.current?.us_aqi;
+
+  if(a==null){
+   throw new Error("AQI kosong");
+  }
+
+  setText("aqi",Math.round(a));
+
+  setText("aqiKet",
+   a<=50?"Baik":
+   a<=100?"Sedang":
+   a<=150?"Tidak sehat bagi kelompok sensitif":
+   a<=200?"Tidak sehat":
+   a<=300?"Sangat tidak sehat":
+   "Berbahaya"
+  );
+
+ }catch(e){
+  setText("aqi","--");
+  setText("aqiKet","Data tidak tersedia");
+  console.warn("Udara:",e);
+ }
+}
+
+loadWeather();
+loadAir();
+
+setInterval(loadWeather,600000);
+setInterval(loadAir,1800000);
+
+/* LAPORAN LOKAL */
+
 let laporan=safeJSON("pmx_reports_v1",[]);
-if(!Array.isArray(laporan)) laporan=[];
+
+if(!Array.isArray(laporan)){
+ laporan=[];
+}
+
 function renderReports(){
-  const target=$("laporanList"); target.replaceChildren();
-  if(!laporan.length){target.textContent="Belum ada laporan dari perangkat ini.";return;}
-  laporan.slice(0,20).forEach(item=>{
-    const row=document.createElement("div"); row.className="item";
-    const content=document.createElement("div");
-    const title=document.createElement("b"); title.textContent=`${item.jalan} — ${item.status}`;
-    const detail=document.createElement("div"); detail.className="muted"; detail.textContent=`${item.ket} • ${item.waktu||""}`;
-    content.append(title,document.createElement("br"),detail); row.append(content); target.append(row);
-  });
+ const target=$("laporanList");
+
+ target.replaceChildren();
+
+ if(!laporan.length){
+  target.textContent="Belum ada laporan dari perangkat ini.";
+  return;
+ }
+
+ laporan.slice(0,20).forEach(item=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const content=document.createElement("div");
+  const title=document.createElement("b");
+  const detail=document.createElement("div");
+
+  title.textContent=`${item.jalan} — ${item.status}`;
+
+  detail.className="muted";
+  detail.textContent=`${item.ket} • ${item.waktu||""}`;
+
+  content.append(
+   title,
+   document.createElement("br"),
+   detail
+  );
+
+  row.append(content);
+  target.append(row);
+ });
 }
+
 function kirim(){
-  const jalan=$("jalan").value, status=$("status").value, ket=$("ket").value.trim();
-  laporan.unshift({jalan,status,ket:ket.slice(0,240)||"Tanpa keterangan",waktu:new Date().toLocaleString("id-ID")});
-  laporan=laporan.slice(0,50);
-  try{localStorage.setItem("pmx_reports_v1",JSON.stringify(laporan));}catch(e){alert("Penyimpanan perangkat penuh atau tidak tersedia. Laporan hanya tampil sementara.");}
-  renderReports(); prediksiAI(); $("ket").value="";
-  alert("Laporan tersimpan di perangkat ini. Laporan belum dikirim ke server atau dilihat pengguna lain.");
+ const jalan=$("jalan").value;
+ const status=$("status").value;
+ const ket=$("ket").value.trim();
+
+ laporan.unshift({
+  jalan,
+  status,
+  ket:ket.slice(0,240)||"Tanpa keterangan",
+  waktu:new Date().toLocaleString("id-ID")
+ });
+
+ laporan=laporan.slice(0,50);
+
+ try{
+  localStorage.setItem(
+   "pmx_reports_v1",
+   JSON.stringify(laporan)
+  );
+
+  alert(
+   "Laporan tersimpan di perangkat ini. Belum dikirim ke server atau dilihat pengguna lain."
+  );
+
+ }catch(e){
+  alert(
+   "Penyimpanan perangkat gagal. Laporan hanya tampil sementara."
+  );
+ }
+
+ renderReports();
+ prediksiAI();
+
+ $("ket").value="";
 }
+
 renderReports();
 
-// Estimasi berbasis aturan sederhana, bukan AI dan bukan data kemacetan langsung.
+/* ESTIMASI INDIKATOR SEDERHANA */
+
 function prediksiAI(){
-  const hour=Number(new Intl.DateTimeFormat("en-US",{hour:"2-digit",hourCycle:"h23",timeZone:"Asia/Pontianak"}).format(new Date()));
-  let score=15;
-  if((hour>=6&&hour<=8)||(hour>=16&&hour<=18)) score+=35;
-  if(hour>=11&&hour<=13) score+=15;
-  score+=laporan.filter(x=>String(x.status).includes("Macet Parah")).length*8;
-  if(hujan>0) score+=10;
-  score=Math.min(90,score); setText("aiSkor",`${score}%`);
-  const status=score>=65?"indikasi meningkat berdasarkan aturan sederhana":score>=40?"indikasi sedang berdasarkan aturan sederhana":"indikasi rendah berdasarkan aturan sederhana";
-  $("aiPrediksi").textContent=`Estimasi indikator macet: ${score}% (${status}). Jam Pontianak: ${String(hour).padStart(2,"0")}.00. Curah hujan saat ini: ${suhuTersedia?hujan+" mm":"belum tersedia"}. Bukan data lalu lintas live, bukan AI, dan tidak menjamin kondisi jalan.`;
+ const hour=Number(
+  new Intl.DateTimeFormat("en-US",{
+   hour:"2-digit",
+   hourCycle:"h23",
+   timeZone:"Asia/Pontianak"
+  }).format(new Date())
+ );
+
+ let score=15;
+
+ if((hour>=6&&hour<=8)||(hour>=16&&hour<=18)){
+  score+=35;
+ }
+
+ if(hour>=11&&hour<=13){
+  score+=15;
+ }
+
+ score+=laporan.filter(x=>
+  String(x.status).includes("Macet Parah")
+ ).length*8;
+
+ if(cuacaTersedia&&hujan>0){
+  score+=10;
+ }
+
+ score=Math.min(90,score);
+
+ setText("aiSkor",`${score}%`);
+
+ const status=score>=65?
+  "indikator lebih tinggi":
+  score>=40?
+  "indikator sedang":
+  "indikator lebih rendah";
+
+ $("aiPrediksi").textContent=
+  `Estimasi indikator macet: ${score}% (${status}). Jam Pontianak ${String(hour).padStart(2,"0")}.00; curah hujan ${cuacaTersedia?hujan+" mm":"belum tersedia"}. Perhitungan aturan sederhana, bukan AI atau data lalu lintas langsung.`;
 }
+
 prediksiAI();
 
-// Asisten berbasis kata kunci; keluaran dibuat sebagai teks, bukan HTML dari input.
+/* ASISTEN KATA KUNCI */
+
 function addChatLine(label,text,isAssistant=false){
-  const box=$("chatBox"), line=document.createElement("div"), name=document.createElement("b"), body=document.createElement("span");
-  name.textContent=label+": "; if(isAssistant) name.style.color="#25f4ee";
-  body.textContent=text; line.append(name,body); box.append(line); box.scrollTop=box.scrollHeight;
+ const box=$("chatBox");
+ const line=document.createElement("div");
+ const name=document.createElement("b");
+ const body=document.createElement("span");
+
+ name.textContent=label+": ";
+
+ if(isAssistant){
+  name.style.color="#25f4ee";
+ }
+
+ body.textContent=text;
+
+ line.append(name,body);
+ box.append(line);
+
+ box.scrollTop=box.scrollHeight;
 }
+
 function chatAI(){
-  const raw=$("chatInput").value.trim(); if(!raw) return;
-  const q=raw.toLowerCase(); addChatLine("Lu",raw);
-  let answer="Aku asisten informasi sederhana. Coba tanya tentang cuaca, udara, macet, banjir, pesawat, ISS, CCTV, atau gempa.";
-  if(q.includes("macet")) answer=$("aiPrediksi").textContent;
-  else if(q.includes("banjir")) answer="Bagian banjir di aplikasi ini hanya simulasi visual. Untuk kondisi nyata, cek pengumuman BPBD/Pemkot dan sumber resmi setempat.";
-  else if(q.includes("hujan")) answer="Lihat layer radar jika berhasil dimuat. Data radar dapat terlambat atau tidak tersedia; cek prakiraan resmi BMKG untuk keputusan penting.";
-  else if(q.includes("pesawat")) answer="Daftar pesawat memakai OpenSky jika API dapat diakses. Cakupan dan jumlah pesawat tidak dijamin lengkap.";
-  else if(q.includes("iss")||q.includes("satelit")) answer="Posisi ISS diperbarui dari layanan Where the ISS at jika layanan tersedia.";
-  else if(q.includes("asap")||q.includes("udara")||q.includes("aqi")) answer=`AQI yang terakhir diterima: ${$("aqi").textContent} (${$("aqiKet").textContent}).`;
-  else if(q.includes("cctv")) answer="Portal CCTV eksternal dicoba ditampilkan dalam frame. Jika kosong, buka portal sumber melalui browser.";
-  else if(q.includes("gempa")) answer="Informasi gempa terakhir diambil dari BMKG jika endpoint dapat diakses. Selalu rujuk BMKG untuk informasi resmi.";
-  else if(q.includes("bubur")||q.includes("makan")||q.includes("kuliner")) answer="Kuliner khas Pontianak antara lain bubur pedas dan choi pan. Periksa jam buka tempat makan sebelum berkunjung.";
-  addChatLine("Asisten Tama",answer,true); $("chatInput").value="";
+ const input=$("chatInput");
+ const raw=input.value.trim();
+
+ if(!raw)return;
+
+ const q=raw.toLowerCase();
+
+ addChatLine("Lu",raw);
+
+ let answer=
+  "Aku asisten informasi sederhana. Coba tanya cuaca, udara, macet, banjir, pesawat, ISS, CCTV, gempa, atau kuliner.";
+
+ if(q.includes("macet")){
+  answer=$("aiPrediksi").textContent;
+ }
+ else if(q.includes("banjir")){
+  answer="Bagian banjir hanya simulasi visual. Untuk kondisi nyata, periksa informasi resmi BPBD/Pemkot.";
+ }
+ else if(q.includes("hujan")){
+  answer="Radar ditampilkan jika layanan RainViewer tersedia. Untuk keputusan penting, periksa prakiraan BMKG.";
+ }
+ else if(q.includes("pesawat")){
+  answer="Data pesawat menggunakan OpenSky jika API dapat diakses. Cakupan tidak dijamin lengkap.";
+ }
+ else if(q.includes("iss")||q.includes("satelit")){
+  answer="Posisi ISS diperbarui dari layanan Where the ISS At jika tersedia.";
+ }
+ else if(q.includes("asap")||q.includes("udara")||q.includes("aqi")){
+  answer=`AQI terakhir: ${$("aqi").textContent} (${$("aqiKet").textContent}).`;
+ }
+ else if(q.includes("cctv")){
+  answer="Jika portal CCTV tidak tampil di dalam halaman, gunakan tombol Buka Portal CCTV.";
+ }
+ else if(q.includes("gempa")){
+  answer="Feed gempa BMKG ditampilkan jika dapat diakses. Selalu rujuk BMKG untuk informasi resmi.";
+ }
+ else if(q.includes("bubur")||q.includes("makan")||q.includes("kuliner")){
+  answer="Kuliner khas Pontianak antara lain bubur pedas dan choi pan. Periksa jam buka tempat sebelum berkunjung.";
+ }
+
+ addChatLine("Asisten Tama",answer,true);
+
+ input.value="";
 }
 
-// ISS: jarak permukaan dihitung dengan rumus haversine; bukan jarak garis lurus 3D.
+/* ISS */
+
 function haversineKm(lat1,lon1,lat2,lon2){
-  const rad=x=>x*Math.PI/180, dLat=rad(lat2-lat1), dLon=rad(lon2-lon1);
-  const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
-  return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+ const rad=x=>x*Math.PI/180;
+
+ const dLat=rad(lat2-lat1);
+ const dLon=rad(lon2-lon1);
+
+ const a=
+  Math.sin(dLat/2)**2+
+  Math.cos(rad(lat1))*
+  Math.cos(rad(lat2))*
+  Math.sin(dLon/2)**2;
+
+ return 6371*2*Math.atan2(
+  Math.sqrt(a),
+  Math.sqrt(1-a)
+ );
 }
+
 async function loadISS(){
-  try{
-    const d=await timeoutFetch("https://api.wheretheiss.at/v1/satellites/25544");
-    if(typeof d.latitude!=="number"||typeof d.longitude!=="number") throw new Error("Koordinat ISS tidak valid");
-    const distance=Math.round(haversineKm(PONTIANAK.lat,PONTIANAK.lon,d.latitude,d.longitude));
-    setText("issJarak",`${distance.toLocaleString("id-ID")} km`);
-    const row=document.createElement("div"); row.className="item";
-    const emoji=document.createElement("div"); emoji.style.fontSize="24px"; emoji.textContent="🛰️";
-    const content=document.createElement("div");
-    const title=document.createElement("b"); title.textContent="ISS (Stasiun Luar Angkasa)";
-    const details=document.createElement("div"); details.className="muted"; details.textContent=`Posisi ${d.latitude.toFixed(2)}, ${d.longitude.toFixed(2)} • Ketinggian ${Math.round(d.altitude)} km • Kecepatan ${Math.round(d.velocity)} km/jam • Jarak permukaan perkiraan ${distance.toLocaleString("id-ID")} km`;
-    content.append(title,document.createElement("br"),details); row.append(emoji,content); $("issBox").replaceChildren(row);
-    if(issMarker) map.removeLayer(issMarker);
-    if(map) issMarker=L.marker([d.latitude,d.longitude],{icon:emojiIcon("🛰️")}).addTo(map).bindPopup("ISS — posisi terakhir dari API");
-  }catch(e){$("issBox").textContent="Posisi ISS tidak tersedia saat ini.";console.warn("ISS:",e);}
-}
-loadISS(); setInterval(loadISS,60000);
+ try{
+  const d=await timeoutFetch(
+   "https://api.wheretheiss.at/v1/satellites/25544"
+  );
 
-// Pesawat: layer lama dihapus setiap refresh agar marker tidak menumpuk.
-async function loadPesawat(){
-  $("flightList").textContent="Mengambil data pesawat...";
-  const query="https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8";
-  const urls=[query,"https://api.allorigins.win/raw?url="+encodeURIComponent(query)];
-  for(const url of urls){
-    try{
-      const d=await timeoutFetch(url,15000); if(!Array.isArray(d.states)) throw new Error("Format data pesawat tidak sesuai");
-      const planes=d.states.filter(x=>Number.isFinite(x[5])&&Number.isFinite(x[6])).slice(0,30);
-      setText("jmlPesawat",d.states.length);
-      const list=$("flightList"); list.replaceChildren();
-      if(!planes.length){list.textContent="Tidak ada pesawat terdeteksi pada cakupan data saat ini.";}
-      else planes.slice(0,8).forEach(x=>{
-        const row=document.createElement("div"); row.className="item";
-        const name=document.createElement("b"); name.textContent=(x[1]||"PESAWAT").trim();
-        const detail=document.createElement("span"); detail.textContent=` • ${Math.round((Number(x[9])||0)*3.6)} km/jam • ${Math.round(Number(x[7])||0)} m`;
-        row.append(document.createTextNode("✈️ "),name,detail); list.append(row);
-      });
-      if(map){ if(flightLayer)map.removeLayer(flightLayer); flightLayer=L.layerGroup(planes.map(x=>L.marker([x[6],x[5]],{icon:emojiIcon("✈️")}))).addTo(map); }
-      return;
-    }catch(e){console.warn("Sumber pesawat gagal:",e);}
+  if(
+   typeof d.latitude!=="number"||
+   typeof d.longitude!=="number"
+  ){
+   throw new Error("Koordinat ISS tidak valid");
   }
-  setText("jmlPesawat","--"); $("flightList").textContent="Data OpenSky tidak dapat diakses saat ini. Coba lagi nanti.";
-}
-loadPesawat(); setInterval(loadPesawat,120000);
 
-// Gempa BMKG: validasi struktur data sebelum ditampilkan.
-async function loadGempa(){
-  try{
-    const d=await timeoutFetch("https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json");
-    const g=d?.Infogempa?.gempa; if(!g) throw new Error("Data gempa kosong");
-    const box=$("gempaBox"), row=document.createElement("div"); row.className="item";
-    const emoji=document.createElement("div"); emoji.style.fontSize="24px"; emoji.textContent="🌍";
-    const content=document.createElement("div"), title=document.createElement("b"), detail=document.createElement("div");
-    title.textContent=`M ${g.Magnitude} — ${g.Wilayah}`; detail.className="muted";
-    detail.textContent=`${g.Tanggal||""} ${g.Jam||""} • Kedalaman ${g.Kedalaman||"tidak tersedia"} • ${g.Potensi||"Informasi potensi tidak tersedia"}`;
-    content.append(title,document.createElement("br"),detail); row.append(emoji,content); box.replaceChildren(row);
-    $("alarmBox").textContent=`ℹ️ Gempa terakhir pada feed BMKG: M${g.Magnitude} — ${g.Wilayah}. Ini bukan peringatan khusus untuk lokasi Pontianak.`;
-  }catch(e){$("gempaBox").textContent="Data gempa BMKG tidak dapat dimuat saat ini.";console.warn("BMKG:",e);}
+  const distance=Math.round(
+   haversineKm(
+    PONTIANAK.lat,
+    PONTIANAK.lon,
+    d.latitude,
+    d.longitude
+   )
+  );
+
+  setText(
+   "issJarak",
+   `${distance.toLocaleString("id-ID")} km`
+  );
+
+  const row=document.createElement("div");
+  row.className="item";
+
+  const emoji=document.createElement("div");
+  emoji.style.fontSize="24px";
+  emoji.textContent="🛰️";
+
+  const content=document.createElement("div");
+  const title=document.createElement("b");
+  const details=document.createElement("div");
+
+  title.textContent="ISS (Stasiun Luar Angkasa)";
+
+  details.className="muted";
+
+  details.textContent=
+   `Posisi ${d.latitude.toFixed(2)}, ${d.longitude.toFixed(2)} • Ketinggian ${Math.round(d.altitude)} km • Kecepatan ${Math.round(d.velocity)} km/jam • Jarak permukaan sekitar ${distance.toLocaleString("id-ID")} km`;
+
+  content.append(
+   title,
+   document.createElement("br"),
+   details
+  );
+
+  row.append(emoji,content);
+
+  $("issBox").replaceChildren(row);
+
+  if(map){
+   if(issMarker){
+    map.removeLayer(issMarker);
+   }
+
+   issMarker=L.marker(
+    [d.latitude,d.longitude],
+    {icon:emojiIcon("🛰️")}
+   )
+   .addTo(map)
+   .bindPopup("ISS — posisi terakhir dari API");
+  }
+
+ }catch(e){
+  $("issBox").textContent="Posisi ISS tidak tersedia saat ini.";
+  setText("issJarak","-- km");
+  console.warn("ISS:",e);
+ }
 }
-loadGempa(); setInterval(loadGempa,5*60*1000);
+
+loadISS();
+setInterval(loadISS,60000);
+
+/* PESAWAT */
+
+async function loadPesawat(){
+ $("flightList").textContent="Mengambil data pesawat...";
+
+ const query=
+  "https://opensky-network.org/api/states/all?lamin=-0.6&lomin=108.9&lamax=0.4&lomax=109.8";
+
+ const urls=[
+  query,
+  "https://api.allorigins.win/raw?url="+encodeURIComponent(query)
+ ];
+
+ for(const url of urls){
+  try{
+   const d=await timeoutFetch(url,15000);
+
+   if(!Array.isArray(d.states)){
+    throw new Error("Format data pesawat tidak sesuai");
+   }
+
+   const planes=d.states.filter(x=>
+    Number.isFinite(x[5])&&
+    Number.isFinite(x[6])
+   );
+
+   setText("jmlPesawat",planes.length);
+
+   const list=$("flightList");
+   list.replaceChildren();
+
+   if(!planes.length){
+    list.textContent=
+     "Tidak ada posisi pesawat valid pada cakupan data saat ini.";
+   }else{
+    planes.slice(0,8).forEach(x=>{
+     const row=document.createElement("div");
+     row.className="item";
+
+     const name=document.createElement("b");
+     const detail=document.createElement("span");
+
+     name.textContent=(x[1]||"PESAWAT").trim();
+
+     detail.textContent=
+      ` • ${Math.round((Number(x[9])||0)*3.6)} km/jam • ${Math.round(Number(x[7])||0)} m`;
+
+     row.append(
+      document.createTextNode("✈️ "),
+      name,
+      detail
+     );
+
+     list.append(row);
+    });
+   }
+
+   if(map){
+    if(flightLayer){
+     map.removeLayer(flightLayer);
+    }
+
+    flightLayer=L.layerGroup(
+     planes.slice(0,80).map(x=>
+      L.marker(
+       [x[6],x[5]],
+       {icon:emojiIcon("✈️")}
+      )
+     )
+    ).addTo(map);
+   }
+
+   return;
+
+  }catch(e){
+   console.warn("Sumber pesawat gagal:",e);
+  }
+ }
+
+ setText("jmlPesawat","--");
+
+ $("flightList").textContent=
+  "Data OpenSky tidak dapat diakses saat ini. Coba lagi nanti.";
+}
+
+loadPesawat();
+setInterval(loadPesawat,120000);
+
+/* GEMPA BMKG */
+
+async function loadGempa(){
+ try{
+  const d=await timeoutFetch(
+   "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json"
+  );
+
+  const g=d?.Infogempa?.gempa;
+
+  if(!g){
+   throw new Error("Data gempa kosong");
+  }
+
+  const row=document.createElement("div");
+  row.className="item";
+
+  const emoji=document.createElement("div");
+  emoji.style.fontSize="24px";
+  emoji.textContent="🌍";
+
+  const content=document.createElement("div");
+  const title=document.createElement("b");
+  const detail=document.createElement("div");
+
+  title.textContent=`M ${g.Magnitude} — ${g.Wilayah}`;
+
+  detail.className="muted";
+
+  detail.textContent=
+   `${g.Tanggal||""} ${g.Jam||""} • Kedalaman ${g.Kedalaman||"tidak tersedia"} • ${g.Potensi||"Informasi potensi tidak tersedia"}`;
+
+  content.append(
+   title,
+   document.createElement("br"),
+   detail
+  );
+
+  row.append(emoji,content);
+
+  $("gempaBox").replaceChildren(row);
+
+  $("alarmBox").textContent=
+   `ℹ️ Feed BMKG terakhir: M${g.Magnitude} — ${g.Wilayah}. Bukan peringatan khusus untuk Pontianak.`;
+
+ }catch(e){
+  $("gempaBox").textContent=
+   "Data gempa BMKG tidak dapat dimuat saat ini.";
+
+  console.warn("BMKG:",e);
+ }
+}
+
+loadGempa();
+setInterval(loadGempa,300000);
+
+/* BAGIKAN APLIKASI */
 
 async function shareWeb(){
-  const url=location.href, text=`PontianakMonitor X — Command Center informasi publik: ${url}`;
-  try{
-    if(navigator.share) await navigator.share({title:"PontianakMonitor X",text,url});
-    else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert("Tautan berhasil disalin.");}
-    else {prompt("Salin tautan ini:",url);}
-  }catch(e){if(e.name!=="AbortError") alert("Belum bisa membagikan tautan. Salin alamat halaman dari browser.");}
+ const url=location.href;
+
+ const text=
+  `PontianakMonitor X — Command Center informasi publik: ${url}`;
+
+ try{
+  if(navigator.share){
+   await navigator.share({
+    title:"PontianakMonitor X",
+    text,
+    url
+   });
+
+  }else if(navigator.clipboard?.writeText){
+   await navigator.clipboard.writeText(text);
+   alert("Tautan berhasil disalin.");
+
+  }else{
+   prompt("Salin tautan ini:",url);
+  }
+
+ }catch(e){
+  if(e.name!=="AbortError"){
+   alert(
+    "Belum bisa membagikan tautan. Salin alamat halaman dari browser."
+   );
+  }
+ }
 }
 
-// Navigasi map dipastikan ukurannya benar setelah ditampilkan.
-document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{if(map)setTimeout(()=>map.invalidateSize(),350);}));
-window.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),900));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service Worker gagal didaftarkan:",err)));}
-</script></body></html>
+/* PERBAIKAN UKURAN PETA */
+
+document.querySelectorAll(".tabs button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(map){
+   setTimeout(()=>map.invalidateSize(),350);
+  }
+ });
+});
+
+/* SPLASH SCREEN */
+
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  $("splash").classList.add("hide");
+ },1000);
+});
+
+/* SERVICE WORKER */
+
+if("serviceWorker"in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .catch(err=>{
+    console.warn("Service Worker gagal didaftarkan:",err);
+   });
+ });
+}
+</script>
+</body>
+</html>
