@@ -1,10 +1,31 @@
 {
+  "id": "./",
   "name": "PontianakMonitor X - Command Center by Tama-ID",
   "short_name": "PontianakMonitor X",
-  "description": "CCTV EmbedPanda, Radar Hujan, ISS, AI Macet, Banjir, Gempa, Karhutla - Live Pontianak",
+  "description": "Command Center informasi publik Pontianak: peta, cuaca, kualitas udara, ISS, pesawat, CCTV, dan laporan warga.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#04070f",
   "theme_color": "#04070f",
-  "icons": [{"src":"media/icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+  "categories": [
+    "news",
+    "weather",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./media/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
